@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U12 • Jégkorongtabella 2026/27</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f8;color:#112745;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:970px;margin:auto;padding:0 20px}
+header{background:#0b2241;color:white;overflow:hidden}
+header>div{padding-block:36px 62px;position:relative}
+svg{position:absolute;right:0;top:-53px;width:365px;transform:rotate(-18deg);opacity:.72}
+small{color:#8edbff;font-weight:750;letter-spacing:2px}
+h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;line-height:1.1;margin:8px 0;font-style:italic;position:relative}
+h1 b{color:#80e2fc}
+main{position:relative;margin-top:-30px}
+nav,section{background:white;border-radius:15px;box-shadow:0 5px 24px #152e5110}
+nav,article,footer,.team{display:flex;align-items:center;gap:12px}
+nav{padding:14px;justify-content:space-between}
+button,select{font:inherit;font-weight:700;color:inherit;cursor:pointer;background:white;border:0;padding:10px 16px;border-radius:9px}
+button[aria-pressed=true]{background:#123866;color:white}
+button:hover,select:hover{background:#e2f4ff;color:#113155}
+select{border:1px solid #cbd6e1;min-width:240px}
+section{margin:20px 0;overflow:hidden}
+article,footer{justify-content:space-between;flex-wrap:wrap}
+article{padding:20px 24px}
+h2{font-size:21px;margin:0;letter-spacing:-.03em}
+table{width:100%;border-collapse:collapse;text-align:center}
+th,td{padding:12px 4px;width:8%;border-top:1px solid #e6edf3}
+th{background:#f5f8fb;color:#506480;font-size:12px}
+td{font-weight:550}
+:is(td,th):nth-child(2){text-align:left;width:42%}
+td:first-child{color:#627489;font-size:14px}
+td:last-child,th:last-child{background:#e3f7ff;color:#004e79;width:11%;font-weight:800}
+td:last-child{font-size:19px}
+.team{font-weight:700}
+abbr{display:grid;place-items:center;flex:none;border-radius:50%;background:#193965;color:white;font-size:10px}img,abbr{width:36px;height:36px;object-fit:contain}
+tbody tr:hover{background:#f6fafc}
+aside,footer,p,summary{font-size:13px;color:#526781}
+aside{padding:16px 24px;border-top:1px solid #e6edf3}
+p{margin:0}
+footer{padding:0 5px 25px}
+a{color:inherit}
+summary{cursor:pointer;font-weight:700;padding:16px 24px}
+details{border-top:1px solid #e6edf3}
+.game{display:grid;grid-template-columns:55px 1fr 130px 1fr;gap:10px;padding:10px 24px;font-size:13px;border-top:1px solid #edf1f7}
+.game span{text-align:right}
+.game strong{text-align:center}
+#note{background:#fff5da;padding:12px 24px;font-size:14px}
+@media(max-width:680px){
+main,header>div{padding-inline:10px}svg{width:230px;right:-95px;opacity:.34}
+nav{display:grid;gap:8px;padding:9px;grid-template-columns:100%}nav div{display:flex}button{flex:1;padding:8px}
+article{padding:14px;gap:4px}h2{font-size:17px}td,th{font-size:12px;padding:11px 2px}
+td:last-child{font-size:16px}.team{gap:5px;line-height:1.25}img,abbr{width:25px;height:27px}
+aside,summary{padding:14px}.game{grid-template-columns:1fr 94px 1fr;padding:9px;gap:6px;font-size:12px}.game time{grid-column:1/-1;text-align:center;color:#526781}}
+#matchup{padding:18px 22px}
+#pair{display:flex;align-items:center;gap:12px;margin:12px 0}
+#pair select{flex:1;min-width:0;width:100%}
+output{font-size:20px;font-weight:bold;color:#004e79}
+@media(max-width:680px){#pair{flex-direction:column;gap:5px}}
+#ranking caption{text-align:left;padding:10px 20px;font-weight:bold;background:#123866;color:white}
+#ranking :is(td,th):nth-last-child(-n+2){width:17%}
+#ranking td:last-child{background:linear-gradient(to right,#b5ecfc var(--pct),#edfaff var(--pct));font-size:16px}
+#ranking p:not(:empty){margin-top:7px}
+@media(max-width:680px){#ranking td:last-child{font-size:13px}#ranking :is(td,th):nth-last-child(-n+2){width:18%}}
+</style>
+<header><div>
+<svg viewBox="0 0 360 290" fill="none" stroke="#4879aa" stroke-width="2" aria-hidden="true">
+<rect x="4" y="40" width="352" height="210" rx="60"/><path d="M115 40V250M245 40V250" stroke-width="6"/><path d="M180 40V250" stroke="#e65a64" stroke-width="4"/><circle cx="180" cy="145" r="37"/>
+<g stroke="#d45d70"><circle cx="69" cy="97" r="26"/><circle cx="291" cy="97" r="26"/><circle cx="69" cy="193" r="26"/><circle cx="291" cy="193" r="26"/></g>
+<circle cx="180" cy="145" r="7" fill="#9ceaff"/></svg>
+<small>JÉGKORONG &nbsp; / &nbsp; 2026–27</small>
+<h1><b>U12</b> Tabella</h1></div></header>
+<main>
+<nav><div id="tabs"></div><select aria-label="Szakasz" id="phase"></select></nav>
+<section id="ranking" hidden>
+<article><h2 id="ratingTitle"></h2><p id="ratingCount"></p></article>
+<div id="power"></div>
+<aside><b>Erő</b> – a megszerezhető harmadpontok becsült aránya egy átlagos csapat ellen. Az 50% meccsenként 3 pontot jelent a 6-ból.
+<p><b>Ellenfél</b> – az eddigi ellenfelek átlagos ereje, mérkőzésenként számolva. <b>M</b> – lezárt mérkőzések száma.</p>
+<p id="separate">A csoportok között még nincs eredmény, ezért mindegyiknek saját rangsora van.</p>
+<p id="unrated"></p></aside>
+</section>
+<section id="regular">
+<article><h2 id="heading"></h2><p id="count"></p></article>
+<table><thead><tr><th>#</th><th>Csapat</th><th title="Mérkőzés">M</th><th>Gy</th><th>D</th><th>V</th><th>Pont</th></tr></thead><tbody id="board"></tbody></table>
+<div id="note" hidden></div>
+<aside><b>M</b> – mérkőzések &nbsp; · &nbsp; <b>Gy / D / V</b> – megnyert, döntetlen és elveszített harmadok<br>
+Harmadonként a győztes 2 pontot kap, döntetlennél mindkét csapat 1-et. Azonos pontszámnál közös a helyezés.</aside>
+<details><summary>Harmaderedmények</summary><div id="games"></div></details>
+</section>
+<section id="matchup">
+<h2>Erősorrend és várható harmadpontok</h2>
+<div id="pair"><select id="first" aria-label="Első csapat"></select><output id="estimate"></output><select id="second" aria-label="Második csapat"></select></div>
+<p>A kiválasztott mezőny összes fordulója számít, az ellenfelek erejével együtt. A két szám a 6 pont várható megoszlása három harmad alatt. Kevés közös ellenfélnél nagyobb a bizonytalanság.</p>
+</section>
+<footer><span>Nem hivatalos tabella · <a href="https://www.jegkorongszovetseg.hu/u12/bajnoksag">MJSZ mérkőzések ↗</a></span><span id="stamp"></span><a href="https://github.com/kratam/u12/actions/workflows/refresh.yml" title="GitHub-belépés és írási jog szükséges">Eredmények frissítése ↗</a></footer>
+</main>
+<script>
+const {teams,groups,updated}=/*DATA*/
+const byId=id=>document.getElementById(id)
+const select=byId('phase')
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const name=id=>escapeText(teams[id][0])
+byId('stamp').textContent='Frissítve '+new Date(updated).toLocaleString('hu-HU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Budapest'})
+const teamCell=id=>`<div class="team">${teams[id][1]?`<img src="${escapeText(teams[id][1])}" alt="">`:`<abbr>${name(id).split(" ").map(w=>w[0]).slice(0,2).join("")}</abbr>`}${name(id)}</div>`
+let current
+function choose(section){
+  current=groups.filter(g=>g.section===section)
+  for(const button of byId('tabs').children)button.setAttribute('aria-pressed',button.textContent===section)
+  select.replaceChildren(...current.map(g=>new Option([g.round,g.region].filter(Boolean).join(' · '))))
+  if(current.length>1)select.add(new Option('Összesített'))
+  else select.options[0].text='Összesített'
+  select.add(new Option('Összesített erősorrend','erosorrend'))
+  comparison()
+  showView()
+}
+function render(){
+  const group=current[select.selectedIndex]
+  const rows=(group?[group]:current).flatMap(g=>g.rows)
+  const played=rows.filter(r=>r[4]).sort((a,b)=>b[1].localeCompare(a[1]))
+  const stats=new Map()
+  function team(id){
+    if(!stats.has(id))stats.set(id,{id,m:0,w:0,d:0,l:0,p:0})
+    return stats.get(id)
+  }
+  const notes=[]
+  for(const [id,date,h,a,scores] of rows){
+    const home=team(h),away=team(a)
+    if(!scores)continue
+    home.m++
+    away.m++
+    scores.forEach((score,i)=>{
+      if(!score){notes.push(`${teams[h][0]} – ${teams[a][0]} (#${id}) · ${i===0?'Az':'A'} ${i+1}. harmad eredménye hiányzik, ezért erre nem jár pont.`);return}
+      const [x,y]=score.split(':').map(Number)
+      if(x===y){home.d++;away.d++;home.p++;away.p++;return}
+      const [winner,loser]=x>y?[home,away]:[away,home]
+      winner.w++;winner.p+=2;loser.l++
+    })
+  }
+  byId('heading').textContent=current[0].section+' · '+(current.length===1?'Összesített':select.value)
+  byId('count').textContent=played.length+' / '+rows.length+' mérkőzés lezárult'
+  byId('note').hidden=!notes.length
+  byId('note').textContent=notes.join(' ')
+  const sorted=[...stats.values()].sort((a,b)=>b.p-a.p||teams[a.id][0].localeCompare(teams[b.id][0],'hu'))
+  let rank
+  byId('board').innerHTML=sorted.map(({id,m,w,d,l,p},i)=>{
+    if(sorted[i-1]?.p!==p)rank=i+1
+    return `<tr><td>${played.length?rank:'–'}</td><td>${teamCell(id)}</td><td>${m}</td><td>${w}</td><td>${d}</td><td>${l}</td><td>${p}</td></tr>`
+  }).join('')
+  document.querySelector('details').hidden=!played.length
+  byId('games').innerHTML=played.map(([,date,h,a,s])=>`<div class="game"><time>${date.slice(5).replace('-','.')}</time><span>${name(h)}</span><strong>${s.map(x=>x||'–').join('　')}</strong>${name(a)}</div>`).join('')
+}
+for(const section of new Set(groups.map(g=>g.section))){
+  const button=document.createElement('button')
+  button.textContent=section
+  button.onclick=()=>choose(section)
+  byId('tabs').append(button)
+}
+// A lezárt harmadokból becsült csapaterő. A döntetlen fél győzelem.
+function ratings(rows){
+  const games=rows.filter(row=>row[4])
+  const ids=[...new Set(games.flatMap(row=>row.slice(2,4)))]
+  const strength=new Map(ids.map(id=>[id,0]))
+  const edges=games.map(([,,h,a,s])=>{
+    const scores=s.filter(Boolean)
+    const points=scores.reduce((sum,t)=>{
+      const [x,y]=t.split(':').map(Number)
+      return sum+(1+Math.sign(x-y))/2
+    },0)
+    return {h,a,points,n:scores.length}
+  })
+  // Bradley–Terry, egységnyi L2-büntetéssel. A kevés adatú csapatok az átlaghoz közel maradnak.
+  for(let step=0;step<400;step++){
+    const change=new Map(ids.map(i=>[i,-strength.get(i)]))
+    for(const {h,a,points,n} of edges){
+      const error=points-n/(1+Math.exp(strength.get(a)-strength.get(h)))
+      change.set(h,change.get(h)+error)
+      change.set(a,change.get(a)-error)
+    }
+    for(const i of ids)strength.set(i,strength.get(i)+.05*change.get(i))
+  }
+  return strength
+}
+function showView(){
+  if(location.hash==='#erosorrend')select.value='erosorrend'
+  else if(select.value==='erosorrend')select.selectedIndex=0
+  const active=select.value==='erosorrend'
+  if(!active)render()
+  byId('ranking').hidden=!active
+  byId('regular').hidden=active
+}
+function ranking(rows,strength,ids){
+  const games=rows.filter(r=>r[4])
+  const opponents=new Map(ids.map(id=>[id,[]]))
+  for(const [,,h,a] of games){
+    opponents.get(h).push(a)
+    opponents.get(a).push(h)
+  }
+  const score=id=>100/(1+Math.exp(-strength.get(id)))
+  const percent=n=>n.toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'
+  const remaining=new Set(ids)
+  const pools=[]
+  // Egymással közvetve sem játszó csoportoknak külön helyezés jár.
+  while(remaining.size){
+    const pool=new Set([remaining.values().next().value])
+    for(const id of pool){
+      remaining.delete(id)
+      for(const other of opponents.get(id))pool.add(other)
+    }
+    pools.push(pool)
+  }
+  byId('ratingTitle').textContent=current[0].section+' · Összesített erősorrend'
+  byId('ratingCount').textContent=ids.length+' csapat · '+games.length+' mérkőzés'
+  byId('power').innerHTML=pools.map((pool,index)=>{
+    const regions=current.filter(g=>g.rows.some(r=>r[4]&&pool.has(r[2]))).map(g=>g.region).filter(Boolean)
+    const label=[...new Set(regions)].join(' / ')|| (index+1)+'. csoport'
+    const title=pools.length>1?`<caption>${escapeText(label)}</caption>`:''
+    return `<table>${title}<thead><tr><th>#</th><th>Csapat</th><th>M</th><th>Ellenfél</th><th>Erő</th></tr></thead><tbody>`+
+      ids.filter(id=>pool.has(id)).map((id,i)=>{
+        const list=opponents.get(id)
+        const difficulty=list.reduce((sum,o)=>sum+score(o),0)/list.length
+        return `<tr><td>${i+1}</td><td>${teamCell(id)}</td><td>${list.length}</td><td>${percent(difficulty)}</td><td style="--pct:${score(id)}%">${percent(score(id))}</td></tr>`
+      }).join('')+'</tbody></table>'
+  }).join('')
+  const missing=new Set(rows.flatMap(r=>r.slice(2,4)).filter(id=>!strength.has(id)))
+  byId('unrated').textContent=missing.size?'Még nincs eredményük: '+[...missing].map(id=>teams[id][0]).join(', '):''
+  byId('separate').hidden=pools.length<2
+}
+window.addEventListener('hashchange',showView)
+function comparison(){
+  const rows=current.flatMap(g=>g.rows)
+  const strength=ratings(rows)
+  const ids=[...strength.keys()].sort((a,b)=>strength.get(b)-strength.get(a))
+  ranking(rows,strength,ids)
+  byId('matchup').hidden=ids.length<2
+  if(ids.length<2)return
+  const first=byId('first'),second=byId('second')
+  const today=new Date(updated).toLocaleDateString("sv-SE",{timeZone:"Europe/Budapest"})
+  const next=rows.filter(r=>!r[4]&&r[1]>=today&&strength.has(r[2])&&strength.has(r[3])).sort((a,b)=>a[1].localeCompare(b[1]))
+  const pair=next.find(r=>[r[2],r[3]].some(id=>teams[id][0]==='Sportországi Cápák'))||next[0]
+  for(const [index,field] of [first,second].entries()){
+    field.replaceChildren(...ids.map((i,k)=>new Option(teams[i][0],i)))
+    field.value=pair?pair[index+2]:ids[index]
+    field.onchange=show
+  }
+  function show(){
+    const a=+first.value,b=+second.value
+    const connected=new Set([a])
+    for(let i=0;i<ids.length;i++)for(const [,,h,v,s] of rows)if(s&&(connected.has(h)||connected.has(v)))connected.add(h).add(v)
+    const p=6/(1+Math.exp(strength.get(b)-strength.get(a)))
+    const fmt=n=>n.toFixed(1).replace('.',',')
+    byId('estimate').textContent=a===b?'Válassz két különböző csapatot.':!connected.has(b)?'A két csapat eredményei még nem kapcsolódnak egymáshoz.':fmt(p)+' – '+fmt(6-p)
+  }
+  show()
+}
+select.onchange=()=>{
+  if(select.value==='erosorrend')history.replaceState(null,'','#erosorrend')
+  else if(location.hash==='#erosorrend')history.replaceState(null,'','#tabella')
+  showView()
+}
+choose(groups[0].section)
+</script>
+</html>
