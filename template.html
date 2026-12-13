@@ -146,18 +146,18 @@ h1{font-size:30px;margin:3px 0}
 .preview summary::-webkit-details-marker{display:none}
 .preview summary .team{font-size:15px;gap:8px}
 .preview summary img,.preview summary abbr{width:28px;height:28px}
-.preview .favorite{margin-left:auto;color:#004e79;font-size:16px;text-align:right;line-height:1.25}
-.chance{color:#004c73;background:#e1f4fc;border-radius:9px;padding:4px 10px;font-weight:800;font-size:24px;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
-.preview .chance{margin:0 6px}
-.chance[data-level="strong"]{background:#126441;color:white}
-.chance[data-level="ahead"]{background:#d9f4e5;color:#126441}
-.chance[data-level="behind"]{background:#ffedcd;color:#884700}
-.chance[data-level="tough"]{background:#ffe0e0;color:#982338}
-.preview summary:hover .chance,.preview[open] .chance{box-shadow:inset 0 0 0 2px currentColor}
+.preview .difficulty{margin-left:auto;color:#004e79;font-size:16px;text-align:right;line-height:1.25}
+.relative{color:#004c73;background:#e1f4fc;border-radius:9px;padding:4px 10px;font-weight:800;font-size:24px;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
+.preview .relative{margin:0 6px}
+.relative[data-level="easiest"]{background:#126441;color:white}
+.relative[data-level="easier"]{background:#d9f4e5;color:#126441}
+.relative[data-level="harder"]{background:#ffedcd;color:#884700}
+.relative[data-level="hardest"]{background:#ffe0e0;color:#982338}
+.preview summary:hover .relative,.preview[open] .relative{box-shadow:inset 0 0 0 2px currentColor}
 #estimate{flex-wrap:wrap}
-#estimate .favorite{font-size:14px;color:#425875}
+#estimate .difficulty{font-size:14px;color:#425875}
 #estimate b{flex-basis:100%}
-.preview summary .team,.preview .favorite{min-width:0;overflow-wrap:anywhere}
+.preview summary .team,.preview .difficulty{min-width:0;overflow-wrap:anywhere}
 #profile .preview summary{min-height:48px}
 .preview summary:after{content:"";width:7px;height:7px;flex:none;border:solid #005a86;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px}
 .preview[open] summary:after{transform:rotate(225deg);margin-top:7px}
@@ -175,8 +175,8 @@ h1{font-size:30px;margin:3px 0}
 .sides p{font-size:11px}
 .sides [data-result]{min-width:16px;font-size:10px}
 #profile .preview summary{display:grid;grid-template-columns:1fr auto 12px;gap:3px}
-.preview .favorite{grid-column:1;grid-row:2;margin-left:36px;text-align:left;font-size:14px}
-.preview .chance{grid-area:1/2/3/3;margin:0 4px;font-size:22px;padding:4px 7px}
+.preview .difficulty{grid-column:1;grid-row:2;margin-left:36px;text-align:left;font-size:14px}
+.preview .relative{grid-area:1/2/3/3;margin:0 4px;font-size:22px;padding:4px 7px}
 .preview summary:after{grid-column:3;grid-row:1/3}
 .preview summary .team{grid-area:1/1}
 #matchup select{padding-inline:8px;font-size:14px}
@@ -221,9 +221,9 @@ Az első két játékrész kispályás, a többi nagypályás. Játékrészenké
 <details><summary>Harmaderedmények</summary><div id="games"></div></details>
 </section>
 <section id="matchup">
-<h2>Az első csapat győzelmi esélye</h2>
-<div id="pair"><select id="first" aria-label="Első csapat"></select><output id="estimate"></output><select id="second" aria-label="Második csapat"></select></div>
-<p>A becslés 4 negyedre szól, és a döntetlennel is számol. Szoros a meccs, ha a két csapat győzelmi esélye legfeljebb 10 százalékponttal tér el.</p><div id="common"></div>
+<h2>Az ellenfél ereje az első csapathoz képest</h2>
+<div id="pair"><select id="first" aria-label="Első csapat"></select><output id="estimate"></output><select id="second" aria-label="Ellenfél"></select></div>
+<p>Az ellenfél várható részesedése a megszerezhető pontokból, 0–100-as skálán. Az 50 azonos erőt jelent.</p><div id="common"></div>
 </section>
 <footer><span>Nem hivatalos tabella · <a href="https://www.jegkorongszovetseg.hu/u12/bajnoksag">MJSZ mérkőzések ↗</a></span><span id="stamp"></span><a href="https://github.com/kratam/u12/actions/workflows/refresh.yml" title="GitHub-belépés és írási jog szükséges">Eredmények frissítése ↗</a></footer>
 </main>
@@ -303,17 +303,6 @@ function travelTable(){
   byId('mileage').innerHTML=list.map(({id,count,total,longest,future,unknown},i)=>
     `<tr><td>${i+1}</td><td>${teamCell(id)}<div class="tripStats">${count} út · Átlag ${count?rounded(total/count):'–'} km · Max. ${rounded(longest)}&nbsp;km${unknown?' · '+unknown+' ismeretlen helyszín':''}</div></td><td>${rounded(future)}</td><td>${rounded(total)}</td></tr>`).join('')
 }
-// A két pályaméret külön erősorrendet és döntetlenarányt kap.
-function gameModel(){
-  const rows=groups.filter(g=>g.section===current[0].section).flatMap(g=>g.rows)
-    .filter(r=>r[0]!==awardedGame&&r[4])
-  return [0,2].map(start=>{
-    const games=rows.map(r=>[...r.slice(0,4),r[4].slice(start,start+2).filter(Boolean)]).filter(r=>r[4].length)
-    const scores=games.flatMap(r=>r[4])
-    const draws=scores.filter(t=>{const [x,y]=t.split(':');return +x===+y}).length
-    return {games,strength:ratings(games),drawRate:draws/scores.length}
-  })
-}
 function opponentsOf(rows,a){
   const connected=new Set([a])
   for(const id of connected){
@@ -321,46 +310,30 @@ function opponentsOf(rows,a){
   }
   return connected
 }
-function prediction(model,a,b){
-  if(a===b)return {message:'Válassz két különböző csapatot.'}
-  let distribution=[1]
-  for(const {games,strength,drawRate} of model){
-    if(!strength.has(a)||!strength.has(b)||!opponentsOf(games,a).has(b))
-      return {message:'Még nincs elég összehasonlítható eredmény mindkét pályaméreten.'}
-    const share=1/(1+Math.exp(strength.get(b)-strength.get(a)))
-    // A döntetlen esélye hasonló erejű csapatoknál nagyobb. A várható pontarány változatlan.
-    const draw=Math.min(2*Math.min(share,1-share),4*share*(1-share)*drawRate)
-    const chances=[1-share-draw/2,draw,share-draw/2]
-    // Két független negyed pályaméretenként, negyedenként 0, 1 vagy 2 ponttal.
-    for(let i=0;i<2;i++){
-      const next=Array(distribution.length+2).fill(0)
-      distribution.forEach((prob,n)=>chances.forEach((chance,k)=>next[n+k]+=prob*chance))
-      distribution=next
-    }
-  }
-  const sum=values=>values.reduce((total,x)=>total+x,0)
-  const left=sum(distribution.slice(5)),right=sum(distribution.slice(0,4))
-  return {left,right,draw:distribution[4]}
+// Az erősorrend Bradley–Terry-értékeiből az ellenfél várható pontaránya 0–100-as skálán.
+function relativeStrength(strength,connected,team,opponent){
+  if(team===opponent)return {message:'Válassz két különböző csapatot.'}
+  if(!strength.has(team)||!strength.has(opponent)||!connected.has(opponent))
+    return {message:'Nincs elég közös adat az erőviszonyok becsléséhez.'}
+  const value=Math.round(100/(1+Math.exp(strength.get(team)-strength.get(opponent))))
+  const [level,text]=value<35?['easiest','Jóval gyengébb']:
+    value<45?['easier','Gyengébb']:
+    value<=55?['close','Hasonló erősségű']:
+    value<=65?['harder','Erősebb']:['hardest','Jóval erősebb']
+  return {value,level,text}
 }
-// A szín a két győzelmi esély különbségét mutatja, a szám mindig az első csapatét.
-function chanceLabel({left,right,message}){
-  if(message)return '<span class="favorite">Nincs becslés</span>'
-  const gap=left-right
-  const [level,text]=Math.abs(gap)<=0.10?['close','Szoros meccs']:
-    gap>0.30?['strong','Egyértelmű előny']:
-    gap>0?['ahead','Kedvező párosítás']:
-    gap< -0.30?['tough','Nagyon nehéz meccs']:['behind','Nehéz meccs']
-  const percent=left>=0.995?'&gt;99%':left<0.005?'&lt;1%':Math.round(left*100)+'%'
-  return `<span class="favorite">${text}</span><strong class="chance" data-level="${level}" aria-label="Győzelmi esély: ${percent}">${percent}</strong>`
+function strengthLabel({value,level,text,message}){
+  if(message)return '<span class="difficulty">Nincs becslés</span>'
+  return `<span class="difficulty">${text}</span><strong class="relative" data-level="${level}" aria-label="Az ellenfél relatív ereje: ${value} a 100-ból">${value}</strong>`
 }
-function forecast(rows,strength,model,id,other,game){
-  const odds=prediction(model,id,other)
-  const {message}=odds
+function forecast(rows,strength,id,other,game){
   const connected=opponentsOf(rows,id)
+  const relative=relativeStrength(strength,connected,id,other)
+  const {message}=relative
   const order=[...strength.keys()].filter(i=>connected.has(i)).sort((a,b)=>strength.get(b)-strength.get(a))
   const side=team=>`<div><b>${name(team)}</b><p>${order.indexOf(team)+1}. az erősorrendben</p>${form(rows,team)}</div>`
   return `<details class="preview" data-game="${game}" name="forecast">
-    <summary>${teamCell(other,false)}${chanceLabel(odds)}</summary>
+    <summary>${teamCell(other,false)}${strengthLabel(relative)}</summary>
     <div class="forecast">
       ${message?`<p>${message}</p>`:`<div class="sides">${side(id)}${side(other)}</div>`}
       <div class="shared"></div>
@@ -373,7 +346,6 @@ function teamPage(id){
   profile.dataset.team=id
   const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
   const strength=ratings(rows)
-  const model=gameModel()
   const games=groups.flatMap(g=>g.rows).filter(r=>r[2]===id||r[3]===id)
     .sort((a,b)=>(a[1]+a[5]).localeCompare(b[1]+b[5]))
   const past=games.filter(r=>r[4]||r[1]<today).reverse()
@@ -398,7 +370,7 @@ function teamPage(id){
     const meta=`<time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?(distance(id,venue)>0?'Pályaválasztó':'Otthon'):'Idegenben'} · ${escapeText(venue)}${game!==awardedGame&&distance(id,venue)>0?' · kb. '+rounded(distance(id,venue))+' km oda-vissza':''}${game===awardedGame?' · Versenybírósági döntés':''}`
     if(!s&&date>=today)return `<div class="upcoming">
       <div class="meta"><span>${meta}${status===1?' · Folyamatban':''}</span>${video}</div>
-      ${forecast(rows,strength,model,id,other,game)}</div>`
+      ${forecast(rows,strength,id,other,game)}</div>`
     return `<div class="fixture ${outcome}"><div class="meta">${meta}</div>
       ${teamCell(other)}<output>${result}</output>
       <div class="parts">${periods}</div>${video}</div>`
@@ -411,7 +383,7 @@ function teamPage(id){
       <button aria-controls="pastGames">Eredmények <small>· ${past.length}</small></button>
       <button aria-controls="nextGames">Következő meccsek <small>· ${next.length}</small></button>
     </div>
-    <div id="nextGames" hidden>${next.length?`<aside><b>${name(id)}</b> · Győzelmi esély 4 negyedre, döntetlennel is számolva.</aside>`:''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
+    <div id="nextGames" hidden>${next.length?`<aside><b>Az ellenfél ereje</b> · 0–100 · 50-nél egyforma erősek a csapatok. Minél nagyobb a szám, annál nehezebb a meccs.</aside>`:''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
     <div id="pastGames"><aside>A csapat saját pontszáma áll elöl.</aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
     </div><aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
@@ -604,7 +576,6 @@ window.addEventListener('hashchange',()=>{
 function comparison(){
   const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
   const strength=ratings(rows)
-  const model=gameModel()
   const ids=[...strength.keys()].sort((a,b)=>strength.get(b)-strength.get(a))
   ranking(rows,strength,ids)
   byId('matchup').hidden=ids.length<2
@@ -621,8 +592,8 @@ function comparison(){
   function show(){
     const a=+first.value,b=+second.value
     commonOpponents(rows,a,b)
-    const odds=prediction(model,a,b)
-    byId('estimate').innerHTML=odds.message||`<b>${name(a)}</b> ${chanceLabel(odds)}`
+    const relative=relativeStrength(strength,opponentsOf(rows,a),a,b)
+    byId('estimate').innerHTML=relative.message||`<b>${name(b)}</b> ${strengthLabel(relative)}`
   }
   show()
 }
