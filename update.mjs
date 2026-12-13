@@ -21,18 +21,25 @@ for(const section of sections)for(const phase of section.phases){
   const rows=[]
   for(const g of games){
     const {homeTeam:h,awayTeam:a,structuredPeriodResults:r}=g
+    // A szeptember 20-i DVTK–HC Vojvodina meccset a versenybíróság döntötte el.
+    if(g.gameId===88149)continue
     if(!h?.id||!a?.id)continue
     for(const t of [h,a])teams[t.id]=[t.longName,t.logo||t.clubLogo]
-    const scores=[1,2,3].map(i=>r?.[i])
+    // A negyedik játékrész csak a szöveges eredményben jelenik meg.
+    const parts=(g.result||'').replace(/[()\s]/g,'').split(',')
+    const scores=[1,2,3].map(i=>r?.[i]??parts[i-1])
+    if(r?.[4]||parts.length===4)scores.push(r?.[4]??parts[3])
     const periods=scores.map(x=>/^\d+:\d+$/.test(x)?x:null)
     const valid=g.period==='end'&&periods.some(Boolean)
-    rows.push([g.gameId,g.gameDate.slice(0,10),h.id,a.id,valid?periods:null])
+    const venue=g.location?.locationName||''
+    const tv=Boolean(g.location?.hasStudioAutomatedCamera&&!g.broadcastForbidden)
+    rows.push([g.gameId,g.gameDate.slice(0,10),h.id,a.id,valid?periods:null,g.gameDate.slice(11,16),venue,tv,g.gameStatus])
   }
   console.log(section.sectionName,phase.phaseId,games.length,rows.filter(x=>x[4]).length,[...new Set(games.map(g=>g.gameStatus+'/'+g.period+'/'+g.decision))])
-  groups.push({section:section.sectionName,round:phase.phaseType.phaseTypeName,region:phase.phaseSubType?.phaseSubTypeName||'',rows})
+  groups.push({excluded:games.some(g=>g.gameId===88149),section:section.sectionName,round:phase.phaseType.phaseTypeName,region:phase.phaseSubType?.phaseSubTypeName||'',rows})
 }
 if(!['U-12 A','U-12 B','U-12 C'].every(section=>groups.some(g=>g.section===section&&g.rows.some(row=>row[4]))) ||
-   groups.reduce((count,g)=>count+g.rows.filter(row=>row[4]).length,0)<200)
+   groups.reduce((count,g)=>count+g.rows.filter(row=>row[4]).length,0)<199)
   throw Error('Hiányos eredménylista, a korábbi tabella marad érvényben.')
 const logos=new Map()
 for(const team of Object.values(teams)){
