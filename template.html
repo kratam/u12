@@ -70,17 +70,34 @@ a.team:hover,a.team:focus-visible{color:#00689c;text-decoration:underline}
 #rink button{font-size:14px;padding:9px 14px}
 #return{font-weight:700;text-decoration:none;padding:10px}
 h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
-.fixture{padding:16px 22px;border-top:1px solid #dde7f1;color:#526781;font-size:13px}
-.opponent,.parts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.opponent{justify-content:space-between;margin:9px 0;color:#112745;font-size:16px}
-.opponent output{font-size:16px}
-.parts span{background:#edf5fb;border-radius:6px;padding:5px 8px}
-.parts strong{color:#123866}
-.video{color:#005a86;font-weight:700;margin-left:auto}
+#profile h3{padding:9px 18px;font-size:14px}
+#profile aside,#profile summary{padding:9px 18px;font-size:12px}
+.fixture{display:grid;grid-template-columns:1fr auto 88px 86px;grid-template-areas:"team parts score tv" "meta parts score tv";align-items:center;gap:3px 14px;padding:10px 18px;border-top:1px solid #dfe7ed;color:#112745;--ink:#34506a}
+.fixture.win{background:#edf9f2;--ink:#126441;box-shadow:inset 3px 0 #75bc98}
+.fixture.loss{background:#fff3f2;--ink:#9d3943;box-shadow:inset 3px 0 #e8a1a1}
+.fixture .team{grid-area:team;gap:8px;font-size:15px}
+.fixture :is(img,abbr){width:26px;height:26px}
+.meta{grid-area:meta;font-size:11px;color:#516479}
+.meta time{font-weight:600;white-space:nowrap}
+.fixture output{grid-area:score;color:var(--ink);font-size:13px;text-align:right}
+.fixture output b{font-size:17px;white-space:nowrap}
+.parts{grid-area:parts;display:flex;gap:6px;flex-wrap:wrap}
+.parts span{background:#ffffffb3;border:1px solid #17345417;border-radius:5px;padding:3px 7px;font-size:12px;color:#516479}
+.parts strong{color:#19344f;font-size:13px}
+.video{grid-area:tv;justify-self:end;font-size:12px;color:#005a86;font-weight:700;text-decoration:none;padding:5px 0}
+.video:hover{text-decoration:underline}
+@media(max-width:850px){
+.fixture{grid-template-columns:1fr auto;grid-template-areas:"meta meta" "team score" "parts tv";gap:4px 6px;padding:9px 13px}
+.fixture .team{font-size:14px}
+.fixture output b{font-size:15px}
+.parts{gap:4px}
+.parts span{padding:2px 5px;font-size:11px}
+.parts strong{font-size:12px}
+.parts:empty,.fixture output:empty{display:none}
+#profile h3,#profile aside,#profile summary{padding:8px 13px}
+}
 @media(max-width:680px){
 #rink button{padding:9px 5px;font-size:13px}
-.fixture{padding:13px}.opponent,.opponent output{font-size:14px}
-.parts{gap:5px}.parts span{padding:4px 6px;font-size:12px}
 .game{grid-template-columns:1fr 112px 1fr}.game strong{white-space:normal}
 }
 </style>
@@ -140,7 +157,7 @@ function teamPage(id){
   const games=groups.flatMap(g=>g.rows).filter(r=>r[2]===id||r[3]===id)
     .sort((a,b)=>(a[1]+a[5]).localeCompare(b[1]+b[5]))
   const past=games.filter(r=>r[4]||r[1]<today).reverse()
-  const next=games.filter(r=>!r[4]&&r[8]===0&&r[1]>=today)
+  const next=games.filter(r=>!r[4]&&r[1]>=today)
   function match([game,date,h,a,s,time,venue,tv,status]){
     const scores=visibleScores(s)
     const home=id===h
@@ -151,20 +168,21 @@ function teamPage(id){
       return 1+Math.sign(x-y)
     })||[]
     const points=values.reduce((sum,n)=>sum+n,0)
+    const outcome=points>values.length?'win':points<values.length?'loss':''
     const video=tv?`<a class="video" target="_blank" rel="noopener" href="https://www.mjsz.tv/hu/game?ext-id=${Number(game)}">▶ MJSZ.TV ↗</a>`:''
     const result=values.length?`<b>${points}–${2*values.length-points} pont</b>`:s||date<today?'Nincs eredmény':status===1?'Folyamatban':''
     const periods=parts?.map((t,i)=>{
       const n=i+(rink==='large'?3:1)
-      return `<span>${n}. ${n<=2?'kis':'nagy'} · <strong>${t||'–'}</strong></span>`
+      return `<span title="${n}. játékrész · ${n<=2?'Kispálya':'Nagypálya'}">${n}. <strong>${t||'–'}</strong></span>`
     }).join('')||''
-    return `<div class="fixture"><div><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?'Otthon':'Idegenben'} · ${escapeText(venue)}</div>
-      <div class="opponent">${teamCell(other)}<output>${result}</output></div>
-      <div class="parts">${periods}${video}</div></div>`
+    return `<div class="fixture ${outcome}"><div class="meta"><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?'Otthon':'Idegenben'} · ${escapeText(venue)}</div>
+      ${teamCell(other)}<output>${result}</output>
+      <div class="parts">${periods}</div>${video}</div>`
   }
   byId('profile').innerHTML=`<article><h2>${teamCell(id,false)}</h2><p>${escapeText(current[0].section)} · Teljes idény</p></article>
     <h3>Következő mérkőzések · ${next.length}</h3>${next.length?match(next[0]):'<aside>Nincs kiírt mérkőzés.</aside>'}
     ${next.length>1?`<details><summary>További mérkőzések (${next.length-1})</summary>${next.slice(1).map(match).join('')}</details>`:''}
-    <h3>Korábbi mérkőzések · ${past.length}</h3><aside>A pontoknál és a részeredményeknél mindig a kiválasztott csapat áll elöl.</aside>
+    <h3>Korábbi mérkőzések · ${past.length}</h3><aside>A kiválasztott csapat eredménye áll elöl. Az első két játékrész kispályás, a többi nagypályás.</aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
     <aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
 }
