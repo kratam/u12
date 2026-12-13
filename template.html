@@ -145,6 +145,8 @@ byId('stamp').textContent='Frissítve '+new Date(updated).toLocaleString('hu-HU'
 const teamCell=(id,link=true)=>`<${link?'a href="#csapat-'+id+'"':'div'} class="team">${teams[id][1]?`<img src="${escapeText(teams[id][1])}" alt="">`:`<abbr>${name(id).split(" ").map(w=>w[0]).slice(0,2).join("")}</abbr>`}${name(id)}</${link?"a":"div"}>`
 const today=new Date(updated).toLocaleDateString('sv-SE',{timeZone:'Europe/Budapest'})
 let rink='all'
+// A versenybírósági döntés pontot ér, de nem mér pályán mutatott teljesítményt.
+const awardedGame=88149
 const visibleScores=s=>!s?null:rink==='small'?s.slice(0,2):rink==='large'?s.slice(2):s
 function filtered(group){
   const rows=group.rows.map(([id,date,h,a,s,...extra])=>{
@@ -175,7 +177,7 @@ function teamPage(id){
       const n=i+(rink==='large'?3:1)
       return `<span title="${n}. játékrész · ${n<=2?'Kispálya':'Nagypálya'}">${n}. <strong>${t||'–'}</strong></span>`
     }).join('')||''
-    return `<div class="fixture ${outcome}"><div class="meta"><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?'Otthon':'Idegenben'} · ${escapeText(venue)}</div>
+    return `<div class="fixture ${outcome}"><div class="meta"><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?'Otthon':'Idegenben'} · ${escapeText(venue)}${game===awardedGame?' · Versenybírósági döntés':''}</div>
       ${teamCell(other)}<output>${result}</output>
       <div class="parts">${periods}</div>${video}</div>`
   }
@@ -212,7 +214,7 @@ function render(){
   if(rink==='large')for(const [id,,h,a,s,,, ,status] of rows){
     if(!s&&[2,3].includes(status))notes.push(`${teams[h][0]} – ${teams[a][0]} (#${id}) · A nagypályás eredmény hiányzik.`)
   }
-  if(current[0].section==='U-12 A'&&(!group||group.excluded))notes.push('A szeptember 20-i DVTK–HC Vojvodina mérkőzést a versenybírósági döntés miatt kihagytuk.')
+  if(rows.some(r=>r[0]===awardedGame))notes.push('A szeptember 20-i DVTK–HC Vojvodina mérkőzés a versenybíróság döntése alapján beleszámít a ponttabellába. Az erősorrendben nem vesszük figyelembe.')
   for(const [id,date,h,a,scores] of rows){
     const home=team(h),away=team(a)
     if(!scores)continue
@@ -339,7 +341,7 @@ window.addEventListener('hashchange',()=>{
   if(location.hash.startsWith('#csapat-'))window.scrollTo(0,0)
 })
 function comparison(){
-  const rows=current.flatMap(g=>g.rows)
+  const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
   const strength=ratings(rows)
   const ids=[...strength.keys()].sort((a,b)=>strength.get(b)-strength.get(a))
   ranking(rows,strength,ids)
