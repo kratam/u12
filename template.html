@@ -5,13 +5,14 @@
 <title>U12 • Jégkorongtabella 2026/27</title>
 <style>
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:#eff4f8;color:#112745;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 main,header>div{max-width:970px;margin:auto;padding:0 20px}
 header{background:#0b2241;color:white;overflow:hidden}
-header>div{padding-block:36px 62px;position:relative}
+header>div{padding-block:24px 48px;position:relative}
 svg{position:absolute;right:0;top:-53px;width:365px;transform:rotate(-18deg);opacity:.72}
 small{color:#8edbff;font-weight:750;letter-spacing:2px}
-h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;line-height:1.1;margin:8px 0;font-style:italic;position:relative}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.05em;line-height:1.1;margin:8px 0;font-style:italic;position:relative}
 h1 b{color:#80e2fc}
 main{position:relative;margin-top:-30px}
 nav,section{background:white;border-radius:15px;box-shadow:0 5px 24px #152e5110}
@@ -29,14 +30,15 @@ table{width:100%;border-collapse:collapse;text-align:center}
 th,td{padding:12px 4px;width:8%;border-top:1px solid #e6edf3}
 th{background:#f5f8fb;color:#506480;font-size:12px}
 td{font-weight:550}
+#travel td:nth-child(3),#ranking td:nth-child(4){color:#526781;font-weight:500}
 :is(td,th):nth-child(2){text-align:left;width:42%}
-td:first-child{color:#627489;font-size:14px}
+td:first-child{color:#344e6a;font-weight:700;font-size:14px}
 td:last-child,th:last-child{background:#e3f7ff;color:#004e79;width:11%;font-weight:800}
 td:last-child{font-size:19px}
 .team{font-weight:700}
 abbr{display:grid;place-items:center;flex:none;border-radius:50%;background:#193965;color:white;font-size:10px}img,abbr{width:36px;height:36px;object-fit:contain}
 tbody tr:hover{background:#f6fafc}
-aside,footer,p,summary{font-size:13px;color:#526781}
+aside,footer,p,summary{font-size:12px;color:#526781}
 aside{padding:16px 24px;border-top:1px solid #e6edf3}
 p{margin:0}
 footer{padding:0 5px 25px}
@@ -46,23 +48,23 @@ details{border-top:1px solid #e6edf3}
 .game{display:grid;grid-template-columns:55px 1fr 130px 1fr;gap:10px;padding:10px 24px;font-size:13px;border-top:1px solid #edf1f7}
 .game span{text-align:right}
 .game strong{text-align:center}
-#note{background:#fff5da;padding:12px 24px;font-size:14px}
+#note{background:#fff8e6;color:#695120;padding:10px 16px;font-size:12px}
 @media(max-width:680px){
 main,header>div{padding-inline:10px}svg{width:230px;right:-95px;opacity:.34}
 nav{display:grid;gap:8px;padding:9px;grid-template-columns:100%}nav div{display:flex}button{flex:1;padding:8px}
 article{padding:14px;gap:4px}h2{font-size:17px}td,th{font-size:12px;padding:11px 2px}
-td:last-child{font-size:16px}.team{gap:5px;line-height:1.25}img,abbr{width:25px;height:27px}
+td:last-child{font-size:18px}.team{font-size:13px;gap:5px;line-height:1.25}img,abbr{width:25px;height:27px}
 aside,summary{padding:14px}.game{grid-template-columns:1fr 94px 1fr;padding:9px;gap:6px;font-size:12px}.game time{grid-column:1/-1;text-align:center;color:#526781}}
 #matchup{padding:18px 22px}
-#pair{display:flex;align-items:center;gap:12px;margin:12px 0}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:12px;margin:12px 0}
 #pair select{flex:1;min-width:0;width:100%}
 output{font-size:20px;font-weight:bold;color:#004e79}
-@media(max-width:680px){#pair{flex-direction:column;gap:5px}}
+@media(max-width:680px){#pair{grid-template-columns:1fr;gap:6px}}
 #ranking caption{text-align:left;padding:10px 20px;font-weight:bold;background:#123866;color:white}
 #ranking :is(td,th):nth-last-child(-n+2){width:17%}
-#ranking td:last-child{background:linear-gradient(to right,#b5ecfc var(--pct),#edfaff var(--pct));font-size:16px}
+#ranking td:last-child{background:linear-gradient(to right,#b5ecfc var(--pct),#edfaff var(--pct));font-size:19px}
 #ranking p:not(:empty){margin-top:7px}
-@media(max-width:680px){#ranking td:last-child{font-size:13px}#ranking :is(td,th):nth-last-child(-n+2){width:18%}}
+@media(max-width:680px){#ranking td:last-child{font-size:15px}#ranking :is(td,th):nth-last-child(-n+2){width:18%}}
 [hidden]{display:none!important}
 a.team{text-decoration:none}
 a.team:hover,a.team:focus-visible{color:#00689c;text-decoration:underline}
@@ -80,7 +82,7 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 .meta{grid-area:meta;font-size:11px;color:#516479}
 .meta time{font-weight:600;white-space:nowrap}
 .fixture output{grid-area:score;color:var(--ink);font-size:13px;text-align:right}
-.fixture output b{font-size:17px;white-space:nowrap}
+.fixture output b{font-size:19px;white-space:nowrap}
 .parts{grid-area:parts;display:flex;gap:6px;flex-wrap:wrap}
 .parts span{background:#ffffffb3;border:1px solid #17345417;border-radius:5px;padding:3px 7px;font-size:12px;color:#516479}
 .parts strong{color:#19344f;font-size:13px}
@@ -89,7 +91,7 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 @media(max-width:850px){
 .fixture{grid-template-columns:1fr auto;grid-template-areas:"meta meta" "team score" "parts tv";gap:4px 6px;padding:9px 13px}
 .fixture .team{font-size:14px}
-.fixture output b{font-size:15px}
+.fixture output b{font-size:17px}
 .parts{gap:4px}
 .parts span{padding:2px 5px;font-size:11px}
 .parts strong{font-size:12px}
@@ -111,10 +113,14 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 #travel :is(td,th):nth-child(2){width:56%}
 #travel :is(td,th):nth-child(n+3){width:18%}
 .tripStats{font-size:12px;color:#526781;font-weight:450;margin-top:4px}
-#common h3{margin:18px 0 0;border-radius:9px 9px 0 0}
+#common h3{margin:16px 0 0}
+#profile .shared h3,#common h3{background:transparent;color:#365575;font-size:13px;text-align:center;padding:6px;border-bottom:1px solid #d5e0eb}
+#common p,.shared p{font-size:12px;color:#526781;font-weight:400;text-align:center}
+#estimate{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;text-align:center;grid-column:1/-1;order:1;padding-top:4px}
+@media(max-width:680px){#matchup{padding:14px}}
 .duel{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center;font-size:14px;gap:8px;padding:10px 0;border-bottom:1px solid #e6edf3}
 .duel:first-of-type{background:#f3f7fc}
-.duel [data-result]{padding:2px 8px;font-size:14px;margin:2px}
+.duel [data-result]{padding:2px 8px;font-size:16px;margin:2px}
 #common p{margin-top:10px}
 @media(max-width:680px){
 header>div{padding-block:14px 36px}
@@ -122,10 +128,10 @@ header svg{top:-68px}
 h1{font-size:30px;margin:3px 0}
 #board .form{margin-left:0;gap:2px}
 #board [data-result]{font-size:10px;line-height:16px;min-width:17px;padding:0 2px}
-#travel td:last-child{font-size:14px}
+#travel td:last-child{font-size:16px}
 #travel th,.tripStats{font-size:11px}
-.duel{font-size:12px;gap:3px;overflow-wrap:anywhere}
-.duel [data-result]{font-size:12px;padding:0 4px}
+.duel{font-size:13px;gap:3px;overflow-wrap:anywhere}
+.duel [data-result]{font-size:14px;padding:1px 5px}
 #profile .recap{padding:0 13px 10px}
 }
 .scheduleTabs{display:flex;background:#f0f5fa;border-block:1px solid #dfe7ef}
@@ -140,7 +146,13 @@ h1{font-size:30px;margin:3px 0}
 .preview summary::-webkit-details-marker{display:none}
 .preview summary .team{font-size:15px;gap:8px}
 .preview summary img,.preview summary abbr{width:28px;height:28px}
-.preview summary>span{margin-left:auto;color:#005a86;text-align:right}
+.preview .favorite{margin-left:auto;color:#004e79;font-size:16px;text-align:right;line-height:1.25}
+.favorite small{display:block;color:#526781;font-weight:500;letter-spacing:0;font-size:12px}
+.chance{color:#004c73;background:#e1f4fc;border-radius:9px;padding:4px 10px;font-weight:800;font-size:24px;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}
+.preview .chance{margin:0 6px}
+.preview summary:hover .chance,.preview[open] .chance{background:#004e79;color:white}
+.preview summary .team,.preview .favorite{min-width:0;overflow-wrap:anywhere}
+#profile .preview summary{min-height:48px}
 .preview summary:after{content:"";width:7px;height:7px;flex:none;border:solid #005a86;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px}
 .preview[open] summary:after{transform:rotate(225deg);margin-top:7px}
 .forecast{background:#f3f8fc;border-radius:12px;margin:10px 0 3px;padding:14px;text-align:center}
@@ -152,14 +164,25 @@ h1{font-size:30px;margin:3px 0}
 @media(max-width:600px){
 .upcoming{padding:10px 12px}
 .forecast{padding:10px 6px}
-.sides b,.preview summary .team,.scheduleTabs button{font-size:13px}
+.sides b,.preview summary .team{font-size:14px}
+.scheduleTabs button{font-size:13px}
 .sides p{font-size:11px}
 .sides [data-result]{min-width:16px;font-size:10px}
-#profile .preview summary{display:grid;grid-template-columns:1fr 16px;gap:4px}
-.preview summary>span{font-size:12px;grid-column:1;grid-row:2;margin-left:36px;text-align:left}
-.preview summary:after{grid-column:2;grid-row:1/3}
+#profile .preview summary{display:grid;grid-template-columns:1fr auto 12px;gap:3px}
+.preview .favorite{grid-column:1;grid-row:2;margin-left:36px;text-align:left;font-size:14px}
+.favorite small{display:inline;margin-right:4px}
+.favoredOpponent .favorite span{display:none}
+.favoredOpponent .favorite small{color:#005a86;font-weight:650}
+.favoredOpponent .favorite small:after{content:" az ellenfél"}
+.preview .chance{grid-area:1/2/3/3;margin:0 4px;font-size:22px;padding:4px 7px}
+.preview summary:after{grid-column:3;grid-row:1/3}
 .preview summary .team{grid-area:1/1}
-#estimate{text-align:center;font-size:16px}
+#matchup select{padding-inline:8px;font-size:14px}
+}
+@media(max-width:360px){
+.scheduleTabs button:first-child{flex:.75}
+.duel{grid-template-columns:1.1fr 1fr 1.1fr;font-size:12px}
+.duel [data-result]{padding-inline:3px}
 }
 </style>
 <header><div>
@@ -182,7 +205,7 @@ A hátralévő utak a már kiírt mérkőzésekre vonatkoznak. A helyszínek kö
 <section id="ranking" hidden>
 <article><h2 id="ratingTitle"></h2><p id="ratingCount"></p></article>
 <div id="power"></div>
-<aside><b>Erő</b> – a megszerezhető harmadpontok becsült aránya egy átlagos csapat ellen. Az 50% meccsenként 3 pontot jelent a 6-ból.
+<aside><b>Erő</b> – a megszerezhető pontok becsült aránya egy átlagos csapat ellen. Az 50% a megszerezhető pontok fele.
 <p><b>Ellenfél</b> – az eddigi ellenfelek átlagos ereje, mérkőzésenként számolva. <b>M</b> – lezárt mérkőzések száma.</p>
 <p id="separate">A csoportok között még nincs eredmény, ezért mindegyiknek saját rangsora van.</p>
 <p id="unrated"></p></aside>
@@ -198,7 +221,7 @@ Az első két játékrész kispályás, a többi nagypályás. Játékrészenké
 <section id="matchup">
 <h2>Győzelmi esély · 4 negyed</h2>
 <div id="pair"><select id="first" aria-label="Első csapat"></select><output id="estimate"></output><select id="second" aria-label="Második csapat"></select></div>
-<p>A becslés két kispályás és két nagypályás negyedre szól. A döntetlen is lehetséges. A pályaszűrő az összehasonlítás részleteit változtatja, a teljes meccs esélyét nem.</p><div id="common"></div>
+<p>A becslés mindig a teljes meccsre szól, és a döntetlennel is számol.</p><div id="common"></div>
 </section>
 <footer><span>Nem hivatalos tabella · <a href="https://www.jegkorongszovetseg.hu/u12/bajnoksag">MJSZ mérkőzések ↗</a></span><span id="stamp"></span><a href="https://github.com/kratam/u12/actions/workflows/refresh.yml" title="GitHub-belépés és írási jog szükséges">Eredmények frissítése ↗</a></footer>
 </main>
@@ -250,7 +273,7 @@ function commonOpponents(rows,a,b,box=byId('common')){
   box.innerHTML=`<h3>Közös ellenfelek · ${shared.length}</h3>`+(shared.length?
     `<div class="duel"><b>${name(a)}</b><span>Ellenfél</span><b>${name(b)}</b></div>`+
     shared.map(id=>`<div class="duel"><div>${scores(left,id)}</div><a href="#csapat-${id}">${name(id)}</a><div>${scores(right,id)}</div></div>`).join('')+
-    '<p>A kiválasztott csapat pontja áll elöl. Több találkozónál a legutóbbi eredmény van jobbra.</p>':
+    (shared.some(id=>[left,right].some(list=>list.filter(r=>r.other===id).length>1))?'<p>A frissebb eredmény jobbra van.</p>':''):
     '<p>Még nem játszottak azonos ellenféllel.</p>')
 }
 const distance=(id,venue)=>km[bases[id]]?.[venues[venue]]
@@ -318,7 +341,7 @@ function prediction(model,a,b){
   const favorite=Math.abs(left-right)<0.005?null:left>right?a:b
   const chance=Math.max(left,right)*100
   const percent=chance>=99.5?'99% felett':Math.round(chance)+'%'
-  const label=favorite?`${name(favorite)} · ${percent}`:'Közel azonos esély'
+  const label=favorite?`<span class="favorite"><small>Esélyesebb</small><span>${name(favorite)}</span></span><strong class="chance">${percent}</strong>`:'Közel azonos esély'
   return {label,favorite,left,right,draw:distribution[4]}
 }
 function forecast(rows,strength,model,id,other,game){
@@ -326,8 +349,8 @@ function forecast(rows,strength,model,id,other,game){
   const connected=opponentsOf(rows,id)
   const order=[...strength.keys()].filter(i=>connected.has(i)).sort((a,b)=>strength.get(b)-strength.get(a))
   const side=team=>`<div><b>${name(team)}</b><p>${order.indexOf(team)+1}. az erősorrendben</p>${form(rows,team)}</div>`
-  return `<details class="preview" data-game="${game}" name="forecast">
-    <summary>${teamCell(other,false)}<span>${message?'Nincs becslés':favorite?'Esélyesebb · '+label:label}</span></summary>
+  return `<details class="preview${favorite===other?' favoredOpponent':''}" data-game="${game}" name="forecast">
+    <summary>${teamCell(other,false)}${message||!favorite?`<span class="favorite">${message?'Nincs becslés':label}</span>`:label}</summary>
     <div class="forecast">
       ${message?`<p>${message}</p>`:`<div class="sides">${side(id)}${side(other)}</div>`}
       <div class="shared"></div>
@@ -336,7 +359,8 @@ function forecast(rows,strength,model,id,other,game){
 }
 function teamPage(id){
   const profile=byId('profile')
-  const expanded=profile.querySelector('.preview[open]')?.dataset.game
+  const expanded=profile.hidden||profile.dataset.team!==String(id)?null:profile.querySelector('.preview[open]')?.dataset.game
+  profile.dataset.team=id
   const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
   const strength=ratings(rows)
   const model=gameModel()
@@ -377,8 +401,8 @@ function teamPage(id){
       <button aria-controls="pastGames">Eredmények <small>· ${past.length}</small></button>
       <button aria-controls="nextGames">Következő meccsek <small>· ${next.length}</small></button>
     </div>
-    <div id="nextGames" hidden>${next.length?'<aside>Becsült győzelmi esély a teljes meccsre · 4 negyed, döntetlennel is számolva</aside>':''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
-    <div id="pastGames"><aside>A kiválasztott csapat eredménye áll elöl. Az első két játékrész kispályás, a többi nagypályás.</aside>
+    <div id="nextGames" hidden>${next.length?'<aside>Győzelmi esély 4 negyedre, döntetlennel is számolva.</aside>':''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
+    <div id="pastGames"><aside>A csapat saját pontszáma áll elöl.</aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
     </div><aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
   function switchGames(upcoming){
@@ -498,6 +522,7 @@ function showView(){
   byId('rink').hidden=travel
   const active=select.value==='erosorrend'
   byId('tabs').hidden=select.hidden=Boolean(group)
+  if(!group)byId('profile').dataset.team=''
   byId('profile').hidden=byId('return').hidden=!group
   byId('ranking').hidden=!active||Boolean(group)
   byId('regular').hidden=active||travel||Boolean(group)
