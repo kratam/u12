@@ -128,6 +128,38 @@ h1{font-size:30px;margin:3px 0}
 .duel [data-result]{font-size:12px;padding:0 4px}
 #profile .recap{padding:0 13px 10px}
 }
+.scheduleTabs{display:flex;background:#f0f5fa;border-block:1px solid #dfe7ef}
+.scheduleTabs button{flex:1;background:transparent;color:#45617f;font-size:14px;border-radius:0;padding:12px 3px}
+.scheduleTabs button[aria-pressed=true]{background:#123866;color:white}
+.scheduleTabs small{font-size:12px;letter-spacing:0;color:inherit;opacity:.85}
+.upcoming{padding:10px 18px;border-top:1px solid #dfe7ef}
+.upcoming .meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px}
+.upcoming .video{padding:0}
+.preview{border:0}
+#profile .preview summary{display:flex;align-items:center;gap:6px;list-style:none;padding:8px 0 2px;color:#112745}
+.preview summary::-webkit-details-marker{display:none}
+.preview summary .team{font-size:15px;gap:8px}
+.preview summary img,.preview summary abbr{width:28px;height:28px}
+.preview summary>span{margin-left:auto;color:#005a86;white-space:nowrap}
+.preview summary:after{content:"";width:7px;height:7px;flex:none;border:solid #005a86;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px}
+.preview[open] summary:after{transform:rotate(225deg);margin-top:7px}
+.forecast{background:#f3f8fc;border-radius:12px;margin:10px 0 3px;padding:14px;text-align:center}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sides>div{display:grid;grid-template-rows:1fr auto auto;align-items:center;justify-items:center;gap:3px}
+#profile .sides .form{margin:0}
+.splits{display:flex;justify-content:center;gap:10px;margin:6px 0 14px}
+.splits div{flex:1;background:white;border-radius:9px;padding:8px;color:#516479;font-size:12px}
+.splits strong{display:block;color:#004e79;font-size:20px}
+.shared h3{border-radius:8px 8px 0 0}
+.shared p{font-size:12px;margin-top:8px}
+@media(max-width:600px){
+.upcoming{padding:10px 12px}
+.forecast{padding:10px 6px}
+.sides b,.preview summary .team,.scheduleTabs button{font-size:13px}
+.sides p{font-size:11px}
+.sides [data-result]{min-width:16px;font-size:10px}
+.preview summary>span{font-size:11px}
+}
 </style>
 <header><div>
 <svg viewBox="0 0 360 290" fill="none" stroke="#4879aa" stroke-width="2" aria-hidden="true">
@@ -208,8 +240,7 @@ function form(rows,id){
   if(!last.length)return ''
   return '<span class="form">'+last.map(r=>`<span data-result="${r.label}" title="${escapeText(r.date)} · ${name(r.other)} · ${r.score}">${r.label}</span>`).join('')+'</span>'
 }
-function commonOpponents(rows,a,b){
-  const box=byId('common')
+function commonOpponents(rows,a,b,box=byId('common')){
   box.hidden=a===b
   if(box.hidden)return
   const left=results(rows,a),right=results(rows,b)
@@ -246,7 +277,40 @@ function travelTable(){
   byId('mileage').innerHTML=list.map(({id,count,total,longest,future,unknown},i)=>
     `<tr><td>${i+1}</td><td>${teamCell(id)}<div class="tripStats">${count} út · Átlag ${count?rounded(total/count):'–'} km · Max. ${rounded(longest)}&nbsp;km${unknown?' · '+unknown+' ismeretlen helyszín':''}</div></td><td>${rounded(future)}</td><td>${rounded(total)}</td></tr>`).join('')
 }
+// Az összehasonlító és a csapatoldal ugyanazt a pontbecslést használja.
+function prediction(rows,strength,a,b){
+  if(a===b)return {message:'Válassz két különböző csapatot.'}
+  if(!strength.has(a)||!strength.has(b))return {message:'Még nincs elég eredmény a becsléshez.'}
+  const connected=new Set([a])
+  for(const id of connected){
+    for(const [,,h,v,s] of rows)if(s&&(h===id||v===id))connected.add(h===id?v:h)
+  }
+  if(!connected.has(b))return {message:'A két csapat eredményei még nem kapcsolódnak egymáshoz.'}
+  const order=[...strength.keys()].filter(id=>connected.has(id)).sort((x,y)=>strength.get(y)-strength.get(x))
+  const share=1/(1+Math.exp(strength.get(b)-strength.get(a)))
+  const fmt=n=>n.toFixed(1).replace('.',',')
+  const split=total=>fmt(total*share)+' – '+fmt(total-total*share)
+  return {order,short:split(rink==='all'?6:rink==='small'?4:2),long:rink==='small'?'':split(rink==='all'?8:4)}
+}
+function forecast(rows,strength,id,other,game){
+  const {order,message,short,long}=prediction(rows,strength,id,other)
+  const side=team=>`<div><b>${name(team)}</b><p>${order.indexOf(team)+1}. az erősorrendben</p>${form(rows,team)}</div>`
+  return `<details class="preview" data-game="${game}" name="forecast">
+    <summary>${teamCell(other,false)}<span>${short?(long?'3 rész · ':'Becslés · ')+short:'Előrejelzés'}</span></summary>
+    <div class="forecast">
+      ${message?`<p>${message}</p>`:`<div class="sides">${side(id)}${side(other)}</div>
+      <p>Várható pontok · ${rink==='all'?'mindkét pályaméret':rink==='small'?'kispálya':'nagypálya'}</p>
+      <div class="splits"><div>${long?'3 játékrész':'2 kispályás rész'}<strong>${short}</strong></div>
+      ${long?`<div>4 játékrész<strong>${long}</strong></div>`:''}</div>`}
+      <div class="shared"></div>
+    </div>
+  </details>`
+}
 function teamPage(id){
+  const profile=byId('profile')
+  const expanded=profile.querySelector('.preview[open]')?.dataset.game
+  const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
+  const strength=ratings(rows)
   const games=groups.flatMap(g=>g.rows).filter(r=>r[2]===id||r[3]===id)
     .sort((a,b)=>(a[1]+a[5]).localeCompare(b[1]+b[5]))
   const past=games.filter(r=>r[4]||r[1]<today).reverse()
@@ -268,7 +332,11 @@ function teamPage(id){
       const n=i+(rink==='large'?3:1)
       return `<span title="${n}. játékrész · ${n<=2?'Kispálya':'Nagypálya'}">${n}. <strong>${t||'–'}</strong></span>`
     }).join('')||''
-    return `<div class="fixture ${outcome}"><div class="meta"><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?(distance(id,venue)>0?'Pályaválasztó':'Otthon'):'Idegenben'} · ${escapeText(venue)}${game!==awardedGame&&distance(id,venue)>0?' · kb. '+rounded(distance(id,venue))+' km oda-vissza':''}${game===awardedGame?' · Versenybírósági döntés':''}</div>
+    const meta=`<time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?(distance(id,venue)>0?'Pályaválasztó':'Otthon'):'Idegenben'} · ${escapeText(venue)}${game!==awardedGame&&distance(id,venue)>0?' · kb. '+rounded(distance(id,venue))+' km oda-vissza':''}${game===awardedGame?' · Versenybírósági döntés':''}`
+    if(!s&&date>=today)return `<div class="upcoming">
+      <div class="meta"><span>${meta}${status===1?' · Folyamatban':''}</span>${video}</div>
+      ${forecast(rows,strength,id,other,game)}</div>`
+    return `<div class="fixture ${outcome}"><div class="meta">${meta}</div>
       ${teamCell(other)}<output>${result}</output>
       <div class="parts">${periods}</div>${video}</div>`
   }
@@ -276,11 +344,35 @@ function teamPage(id){
   const recent=form(current.flatMap(g=>g.rows),id)
   byId('profile').innerHTML=`<article><h2>${teamCell(id,false)}</h2><p>${escapeText(current[0].section)} · Teljes idény</p></article>
     <div class="recap"><span>Forma ${recent||'–'}</span><a href="#utazas">Utazás eddig · ${rounded(travel.total)} km ↗</a></div>
-    <h3>Következő mérkőzések · ${next.length}</h3>${next.length?match(next[0]):'<aside>Nincs kiírt mérkőzés.</aside>'}
-    ${next.length>1?`<details><summary>További mérkőzések (${next.length-1})</summary>${next.slice(1).map(match).join('')}</details>`:''}
-    <h3>Korábbi mérkőzések · ${past.length}</h3><aside>A kiválasztott csapat eredménye áll elöl. Az első két játékrész kispályás, a többi nagypályás.</aside>
+    <div class="scheduleTabs" role="group" aria-label="Mérkőzések">
+      <button aria-controls="pastGames">Eredmények <small>· ${past.length}</small></button>
+      <button aria-controls="nextGames">Következő meccsek <small>· ${next.length}</small></button>
+    </div>
+    <div id="nextGames" hidden>${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
+    <div id="pastGames"><aside>A kiválasztott csapat eredménye áll elöl. Az első két játékrész kispályás, a többi nagypályás.</aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
-    <aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
+    </div><aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
+  function switchGames(upcoming){
+    byId('nextGames').hidden=!upcoming
+    byId('pastGames').hidden=upcoming
+    for(const button of profile.querySelectorAll('.scheduleTabs button')){
+      button.setAttribute('aria-pressed',button.getAttribute('aria-controls')===(upcoming?'nextGames':'pastGames'))
+    }
+  }
+  for(const button of profile.querySelectorAll('.scheduleTabs button'))button.onclick=()=>{
+    const upcoming=button.getAttribute('aria-controls')==='nextGames'
+    history.replaceState(null,'','#csapat-'+id+(upcoming?'-meccsek':''))
+    switchGames(upcoming)
+  }
+  switchGames(location.hash.endsWith('-meccsek'))
+  for(const detail of profile.querySelectorAll('.preview')){
+    const game=next.find(row=>String(row[0])===detail.dataset.game)
+    commonOpponents(rows,id,game[2]===id?game[3]:game[2],detail.querySelector('.shared'))
+    if(expanded===detail.dataset.game)detail.open=true
+    detail.ontoggle=()=>{
+      if(detail.open&&detail.getBoundingClientRect().top<0)detail.scrollIntoView({block:'start'})
+    }
+  }
 }
 
 let current
@@ -369,7 +461,7 @@ function ratings(rows){
   return strength
 }
 function showView(){
-  const id=Number(location.hash.match(/^#csapat-(\d+)$/)?.[1])
+  const id=Number(location.hash.match(/^#csapat-(\d+)(?:-meccsek)?$/)?.[1])
   const group=id&&groups.find(g=>g.rows.some(r=>r[2]===id||r[3]===id))
   if(group&&current[0].section!==group.section)return choose(group.section)
   const travel=select.value==='utazas'&&!group
@@ -464,14 +556,9 @@ function comparison(){
   function show(){
     const a=+first.value,b=+second.value
     commonOpponents(rows,a,b)
-    const connected=new Set([a])
-    for(let i=0;i<ids.length;i++)for(const [,,h,v,s] of rows)if(s&&(connected.has(h)||connected.has(v)))connected.add(h).add(v)
-    const total=rink==="all"?6:rink==="small"?4:2
-    const p=total/(1+Math.exp(strength.get(b)-strength.get(a)))
-    const fmt=n=>n.toFixed(1).replace('.',',')
-    const longer=rink==='all'?8:4
-    byId('four').textContent=rink==='small'||a===b||!connected.has(b)?'':`Négy játékrésznél · ${fmt(p*longer/total)} – ${fmt((total-p)*longer/total)}`
-    byId('estimate').textContent=a===b?'Válassz két különböző csapatot.':!connected.has(b)?'A két csapat eredményei még nem kapcsolódnak egymáshoz.':fmt(p)+' – '+fmt(total-p)
+    const {message,short,long}=prediction(rows,strength,a,b)
+    byId('four').textContent=long?'Négy játékrésznél · '+long:''
+    byId('estimate').textContent=message||short
   }
   show()
 }
