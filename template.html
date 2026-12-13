@@ -140,16 +140,13 @@ h1{font-size:30px;margin:3px 0}
 .preview summary::-webkit-details-marker{display:none}
 .preview summary .team{font-size:15px;gap:8px}
 .preview summary img,.preview summary abbr{width:28px;height:28px}
-.preview summary>span{margin-left:auto;color:#005a86;white-space:nowrap}
+.preview summary>span{margin-left:auto;color:#005a86;text-align:right}
 .preview summary:after{content:"";width:7px;height:7px;flex:none;border:solid #005a86;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px}
 .preview[open] summary:after{transform:rotate(225deg);margin-top:7px}
 .forecast{background:#f3f8fc;border-radius:12px;margin:10px 0 3px;padding:14px;text-align:center}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .sides>div{display:grid;grid-template-rows:1fr auto auto;align-items:center;justify-items:center;gap:3px}
 #profile .sides .form{margin:0}
-.splits{display:flex;justify-content:center;gap:10px;margin:6px 0 14px}
-.splits div{flex:1;background:white;border-radius:9px;padding:8px;color:#516479;font-size:12px}
-.splits strong{display:block;color:#004e79;font-size:20px}
 .shared h3{border-radius:8px 8px 0 0}
 .shared p{font-size:12px;margin-top:8px}
 @media(max-width:600px){
@@ -158,7 +155,11 @@ h1{font-size:30px;margin:3px 0}
 .sides b,.preview summary .team,.scheduleTabs button{font-size:13px}
 .sides p{font-size:11px}
 .sides [data-result]{min-width:16px;font-size:10px}
-.preview summary>span{font-size:11px}
+#profile .preview summary{display:grid;grid-template-columns:1fr 16px;gap:4px}
+.preview summary>span{font-size:12px;grid-column:1;grid-row:2;margin-left:36px;text-align:left}
+.preview summary:after{grid-column:2;grid-row:1/3}
+.preview summary .team{grid-area:1/1}
+#estimate{text-align:center;font-size:16px}
 }
 </style>
 <header><div>
@@ -195,9 +196,9 @@ Az első két játékrész kispályás, a többi nagypályás. Játékrészenké
 <details><summary>Harmaderedmények</summary><div id="games"></div></details>
 </section>
 <section id="matchup">
-<h2>Erősorrend és várható harmadpontok</h2>
+<h2>Győzelmi esély · 4 negyed</h2>
 <div id="pair"><select id="first" aria-label="Első csapat"></select><output id="estimate"></output><select id="second" aria-label="Második csapat"></select></div>
-<p id="four" style="text-align:center;margin-bottom:12px"></p><p>A kiválasztott mezőny összes fordulója számít, az ellenfelek erejével együtt. A becslés alapja három játékrész. A négy játékrészes változatban két nagypályás rész van. Kevés közös ellenfélnél nagyobb a bizonytalanság.</p><div id="common"></div>
+<p>A becslés két kispályás és két nagypályás negyedre szól. A döntetlen is lehetséges. A pályaszűrő az összehasonlítás részleteit változtatja, a teljes meccs esélyét nem.</p><div id="common"></div>
 </section>
 <footer><span>Nem hivatalos tabella · <a href="https://www.jegkorongszovetseg.hu/u12/bajnoksag">MJSZ mérkőzések ↗</a></span><span id="stamp"></span><a href="https://github.com/kratam/u12/actions/workflows/refresh.yml" title="GitHub-belépés és írási jog szükséges">Eredmények frissítése ↗</a></footer>
 </main>
@@ -277,31 +278,58 @@ function travelTable(){
   byId('mileage').innerHTML=list.map(({id,count,total,longest,future,unknown},i)=>
     `<tr><td>${i+1}</td><td>${teamCell(id)}<div class="tripStats">${count} út · Átlag ${count?rounded(total/count):'–'} km · Max. ${rounded(longest)}&nbsp;km${unknown?' · '+unknown+' ismeretlen helyszín':''}</div></td><td>${rounded(future)}</td><td>${rounded(total)}</td></tr>`).join('')
 }
-// Az összehasonlító és a csapatoldal ugyanazt a pontbecslést használja.
-function prediction(rows,strength,a,b){
-  if(a===b)return {message:'Válassz két különböző csapatot.'}
-  if(!strength.has(a)||!strength.has(b))return {message:'Még nincs elég eredmény a becsléshez.'}
+// A két pályaméret külön erősorrendet és döntetlenarányt kap.
+function gameModel(){
+  const rows=groups.filter(g=>g.section===current[0].section).flatMap(g=>g.rows)
+    .filter(r=>r[0]!==awardedGame&&r[4])
+  return [0,2].map(start=>{
+    const games=rows.map(r=>[...r.slice(0,4),r[4].slice(start,start+2).filter(Boolean)]).filter(r=>r[4].length)
+    const scores=games.flatMap(r=>r[4])
+    const draws=scores.filter(t=>{const [x,y]=t.split(':');return +x===+y}).length
+    return {games,strength:ratings(games),drawRate:draws/scores.length}
+  })
+}
+function opponentsOf(rows,a){
   const connected=new Set([a])
   for(const id of connected){
     for(const [,,h,v,s] of rows)if(s&&(h===id||v===id))connected.add(h===id?v:h)
   }
-  if(!connected.has(b))return {message:'A két csapat eredményei még nem kapcsolódnak egymáshoz.'}
-  const order=[...strength.keys()].filter(id=>connected.has(id)).sort((x,y)=>strength.get(y)-strength.get(x))
-  const share=1/(1+Math.exp(strength.get(b)-strength.get(a)))
-  const fmt=n=>n.toFixed(1).replace('.',',')
-  const split=total=>fmt(total*share)+' – '+fmt(total-total*share)
-  return {order,short:split(rink==='all'?6:rink==='small'?4:2),long:rink==='small'?'':split(rink==='all'?8:4)}
+  return connected
 }
-function forecast(rows,strength,id,other,game){
-  const {order,message,short,long}=prediction(rows,strength,id,other)
+function prediction(model,a,b){
+  if(a===b)return {message:'Válassz két különböző csapatot.'}
+  let distribution=[1]
+  for(const {games,strength,drawRate} of model){
+    if(!strength.has(a)||!strength.has(b)||!opponentsOf(games,a).has(b))
+      return {message:'Még nincs elég összehasonlítható eredmény mindkét pályaméreten.'}
+    const share=1/(1+Math.exp(strength.get(b)-strength.get(a)))
+    // A döntetlen esélye hasonló erejű csapatoknál nagyobb. A várható pontarány változatlan.
+    const draw=Math.min(2*Math.min(share,1-share),4*share*(1-share)*drawRate)
+    const chances=[1-share-draw/2,draw,share-draw/2]
+    // Két független negyed pályaméretenként, negyedenként 0, 1 vagy 2 ponttal.
+    for(let i=0;i<2;i++){
+      const next=Array(distribution.length+2).fill(0)
+      distribution.forEach((prob,n)=>chances.forEach((chance,k)=>next[n+k]+=prob*chance))
+      distribution=next
+    }
+  }
+  const sum=values=>values.reduce((total,x)=>total+x,0)
+  const left=sum(distribution.slice(5)),right=sum(distribution.slice(0,4))
+  const favorite=Math.abs(left-right)<0.005?null:left>right?a:b
+  const chance=Math.max(left,right)*100
+  const percent=chance>=99.5?'99% felett':Math.round(chance)+'%'
+  const label=favorite?`${name(favorite)} · ${percent}`:'Közel azonos esély'
+  return {label,favorite,left,right,draw:distribution[4]}
+}
+function forecast(rows,strength,model,id,other,game){
+  const {message,label,favorite}=prediction(model,id,other)
+  const connected=opponentsOf(rows,id)
+  const order=[...strength.keys()].filter(i=>connected.has(i)).sort((a,b)=>strength.get(b)-strength.get(a))
   const side=team=>`<div><b>${name(team)}</b><p>${order.indexOf(team)+1}. az erősorrendben</p>${form(rows,team)}</div>`
   return `<details class="preview" data-game="${game}" name="forecast">
-    <summary>${teamCell(other,false)}<span>${short?(long?'3 rész · ':'Becslés · ')+short:'Előrejelzés'}</span></summary>
+    <summary>${teamCell(other,false)}<span>${message?'Nincs becslés':favorite?'Esélyesebb · '+label:label}</span></summary>
     <div class="forecast">
-      ${message?`<p>${message}</p>`:`<div class="sides">${side(id)}${side(other)}</div>
-      <p>Várható pontok · ${rink==='all'?'mindkét pályaméret':rink==='small'?'kispálya':'nagypálya'}</p>
-      <div class="splits"><div>${long?'3 játékrész':'2 kispályás rész'}<strong>${short}</strong></div>
-      ${long?`<div>4 játékrész<strong>${long}</strong></div>`:''}</div>`}
+      ${message?`<p>${message}</p>`:`<div class="sides">${side(id)}${side(other)}</div>`}
       <div class="shared"></div>
     </div>
   </details>`
@@ -311,6 +339,7 @@ function teamPage(id){
   const expanded=profile.querySelector('.preview[open]')?.dataset.game
   const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
   const strength=ratings(rows)
+  const model=gameModel()
   const games=groups.flatMap(g=>g.rows).filter(r=>r[2]===id||r[3]===id)
     .sort((a,b)=>(a[1]+a[5]).localeCompare(b[1]+b[5]))
   const past=games.filter(r=>r[4]||r[1]<today).reverse()
@@ -335,7 +364,7 @@ function teamPage(id){
     const meta=`<time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?(distance(id,venue)>0?'Pályaválasztó':'Otthon'):'Idegenben'} · ${escapeText(venue)}${game!==awardedGame&&distance(id,venue)>0?' · kb. '+rounded(distance(id,venue))+' km oda-vissza':''}${game===awardedGame?' · Versenybírósági döntés':''}`
     if(!s&&date>=today)return `<div class="upcoming">
       <div class="meta"><span>${meta}${status===1?' · Folyamatban':''}</span>${video}</div>
-      ${forecast(rows,strength,id,other,game)}</div>`
+      ${forecast(rows,strength,model,id,other,game)}</div>`
     return `<div class="fixture ${outcome}"><div class="meta">${meta}</div>
       ${teamCell(other)}<output>${result}</output>
       <div class="parts">${periods}</div>${video}</div>`
@@ -348,7 +377,7 @@ function teamPage(id){
       <button aria-controls="pastGames">Eredmények <small>· ${past.length}</small></button>
       <button aria-controls="nextGames">Következő meccsek <small>· ${next.length}</small></button>
     </div>
-    <div id="nextGames" hidden>${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
+    <div id="nextGames" hidden>${next.length?'<aside>Becsült győzelmi esély a teljes meccsre · 4 negyed, döntetlennel is számolva</aside>':''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
     <div id="pastGames"><aside>A kiválasztott csapat eredménye áll elöl. Az első két játékrész kispályás, a többi nagypályás.</aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
     </div><aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
@@ -540,6 +569,7 @@ window.addEventListener('hashchange',()=>{
 function comparison(){
   const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
   const strength=ratings(rows)
+  const model=gameModel()
   const ids=[...strength.keys()].sort((a,b)=>strength.get(b)-strength.get(a))
   ranking(rows,strength,ids)
   byId('matchup').hidden=ids.length<2
@@ -556,9 +586,8 @@ function comparison(){
   function show(){
     const a=+first.value,b=+second.value
     commonOpponents(rows,a,b)
-    const {message,short,long}=prediction(rows,strength,a,b)
-    byId('four').textContent=long?'Négy játékrésznél · '+long:''
-    byId('estimate').textContent=message||short
+    const {message,label}=prediction(model,a,b)
+    byId('estimate').innerHTML=message||label
   }
   show()
 }
