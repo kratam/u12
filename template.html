@@ -100,6 +100,34 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 #rink button{padding:9px 5px;font-size:13px}
 .game{grid-template-columns:1fr 112px 1fr}.game strong{white-space:normal}
 }
+.form{display:flex;gap:3px;margin-top:4px}
+[data-result]{display:inline-block;background:#e8eef5;color:#324862;border-radius:4px;font-size:12px;font-weight:700;line-height:20px;min-width:22px;text-align:center;padding:0 3px}
+[data-result=Gy]{color:#136443;background:#d9f4e5}
+[data-result=V]{color:#9e3644;background:#ffe3e4}
+#board .form{margin-left:48px}
+#board td{padding-block:8px}
+#profile .recap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 20px 14px;color:#526781;font-size:13px}
+#profile .form{display:inline-flex;vertical-align:middle;margin:0 0 0 6px}
+#travel :is(td,th):nth-child(2){width:56%}
+#travel :is(td,th):nth-child(n+3){width:18%}
+.tripStats{font-size:12px;color:#526781;font-weight:450;margin-top:4px}
+#common h3{margin:18px 0 0;border-radius:9px 9px 0 0}
+.duel{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center;font-size:14px;gap:8px;padding:10px 0;border-bottom:1px solid #e6edf3}
+.duel:first-of-type{background:#f3f7fc}
+.duel [data-result]{padding:2px 8px;font-size:14px;margin:2px}
+#common p{margin-top:10px}
+@media(max-width:680px){
+header>div{padding-block:14px 36px}
+header svg{top:-68px}
+h1{font-size:30px;margin:3px 0}
+#board .form{margin-left:0;gap:2px}
+#board [data-result]{font-size:10px;line-height:16px;min-width:17px;padding:0 2px}
+#travel td:last-child{font-size:14px}
+#travel th,.tripStats{font-size:11px}
+.duel{font-size:12px;gap:3px;overflow-wrap:anywhere}
+.duel [data-result]{font-size:12px;padding:0 4px}
+#profile .recap{padding:0 13px 10px}
+}
 </style>
 <header><div>
 <svg viewBox="0 0 360 290" fill="none" stroke="#4879aa" stroke-width="2" aria-hidden="true">
@@ -112,6 +140,12 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 <nav><div id="tabs"></div><select aria-label="Szakasz" id="phase"></select><a id="return" href="#tabella" hidden>← Vissza a tabellához</a></nav>
 <div id="rink" role="group" aria-label="Pályaméret"><button value="all" aria-pressed="true">Mindkettő</button><button value="small" aria-pressed="false">Kispálya</button><button value="large" aria-pressed="false">Nagypálya</button></div>
 <section id="profile" hidden></section>
+<section id="travel" hidden>
+<article><h2 id="travelTitle"></h2><p>Becsült közúti távolságok · oda-vissza</p></article>
+<table><thead><tr><th>#</th><th>Csapat</th><th>Hátra<br>km</th><th>Eddig<br>km</th></tr></thead><tbody id="mileage"></tbody></table>
+<aside>Minden mérkőzésre külön oda-vissza úttal számolunk a szokásos hazai pályától a kiírt helyszínig. A Vojvodina Újvidékről indul a hazai meccseire is. A saját pálya 0 km, az átlag csak a ténylegesen utazással járó találkozókra vonatkozik. A szeptember 20-i DVTK–HC Vojvodina meccset kihagytuk.<br>
+A hátralévő utak a már kiírt mérkőzésekre vonatkoznak. A helyszínek közelítőek. Útvonalak · <a href="https://project-osrm.org/">OSRM</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap közreműködői</a></aside>
+</section>
 <section id="ranking" hidden>
 <article><h2 id="ratingTitle"></h2><p id="ratingCount"></p></article>
 <div id="power"></div>
@@ -124,19 +158,19 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 <article><h2 id="heading"></h2><p id="count"></p></article>
 <table><thead><tr><th>#</th><th>Csapat</th><th title="Mérkőzés">M</th><th>Gy</th><th>D</th><th>V</th><th>Pont</th></tr></thead><tbody id="board"></tbody></table>
 <div id="note" hidden></div>
-<aside><b>M</b> – mérkőzések &nbsp; · &nbsp; <b>Gy / D / V</b> – megnyert, döntetlen és elveszített harmadok<br>
+<aside><b>Forma</b> – az utolsó öt lejátszott mérkőzés a kiválasztott nézetben. A legfrissebb jobbra van.<br><b>M</b> – mérkőzések &nbsp; · &nbsp; <b>Gy / D / V</b> – megnyert, döntetlen és elveszített harmadok<br>
 Az első két játékrész kispályás, a többi nagypályás. Játékrészenként a győztes 2 pontot kap, döntetlennél mindkét csapat 1-et. Azonos pontszámnál közös a helyezés.</aside>
 <details><summary>Harmaderedmények</summary><div id="games"></div></details>
 </section>
 <section id="matchup">
 <h2>Erősorrend és várható harmadpontok</h2>
 <div id="pair"><select id="first" aria-label="Első csapat"></select><output id="estimate"></output><select id="second" aria-label="Második csapat"></select></div>
-<p id="four" style="text-align:center;margin-bottom:12px"></p><p>A kiválasztott mezőny összes fordulója számít, az ellenfelek erejével együtt. A becslés alapja három játékrész. A négy játékrészes változatban két nagypályás rész van. Kevés közös ellenfélnél nagyobb a bizonytalanság.</p>
+<p id="four" style="text-align:center;margin-bottom:12px"></p><p>A kiválasztott mezőny összes fordulója számít, az ellenfelek erejével együtt. A becslés alapja három játékrész. A négy játékrészes változatban két nagypályás rész van. Kevés közös ellenfélnél nagyobb a bizonytalanság.</p><div id="common"></div>
 </section>
 <footer><span>Nem hivatalos tabella · <a href="https://www.jegkorongszovetseg.hu/u12/bajnoksag">MJSZ mérkőzések ↗</a></span><span id="stamp"></span><a href="https://github.com/kratam/u12/actions/workflows/refresh.yml" title="GitHub-belépés és írási jog szükséges">Eredmények frissítése ↗</a></footer>
 </main>
 <script>
-const {teams,groups,updated}=/*DATA*/
+const {teams,groups,updated,bases,venues,km}=/*DATA*/
 const byId=id=>document.getElementById(id)
 const select=byId('phase')
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -154,6 +188,63 @@ function filtered(group){
     return [id,date,h,a,scores?.some(Boolean)?scores:null,...extra]
   })
   return {...group,rows}
+}
+// Csak a pályán lejátszott, ismert eredményű találkozók számítanak a formába.
+function results(rows,id){
+  return rows.filter(r=>r[0]!==awardedGame&&r[4]&&(r[2]===id||r[3]===id))
+    .sort((a,b)=>(a[1]+a[5]).localeCompare(b[1]+b[5]))
+    .map(([,date,h,a,s])=>{
+      const scores=s.filter(Boolean)
+      const points=scores.reduce((sum,t)=>{
+        const [x,y]=t.split(':').map(Number)
+        return sum+1+(h===id?1:-1)*Math.sign(x-y)
+      },0)
+      const margin=points-scores.length
+      return {date,other:h===id?a:h,score:points+'–'+(2*scores.length-points),label:margin>0?'Gy':margin<0?'V':'D'}
+    })
+}
+function form(rows,id){
+  const last=results(rows,id).slice(-5)
+  if(!last.length)return ''
+  return '<span class="form">'+last.map(r=>`<span data-result="${r.label}" title="${escapeText(r.date)} · ${name(r.other)} · ${r.score}">${r.label}</span>`).join('')+'</span>'
+}
+function commonOpponents(rows,a,b){
+  const box=byId('common')
+  box.hidden=a===b
+  if(box.hidden)return
+  const left=results(rows,a),right=results(rows,b)
+  const shared=[...new Set(left.map(r=>r.other))].filter(id=>right.some(r=>r.other===id))
+  const scores=(list,id)=>list.filter(r=>r.other===id).map(r=>`<span data-result="${r.label}" title="${escapeText(r.date)}">${r.score}</span>`).join(' ')
+  box.innerHTML=`<h3>Közös ellenfelek · ${shared.length}</h3>`+(shared.length?
+    `<div class="duel"><b>${name(a)}</b><span>Ellenfél</span><b>${name(b)}</b></div>`+
+    shared.map(id=>`<div class="duel"><div>${scores(left,id)}</div><a href="#csapat-${id}">${name(id)}</a><div>${scores(right,id)}</div></div>`).join('')+
+    '<p>A kiválasztott csapat pontja áll elöl. Több találkozónál a legutóbbi eredmény van jobbra.</p>':
+    '<p>Még nem játszottak azonos ellenféllel.</p>')
+}
+const distance=(id,venue)=>km[bases[id]]?.[venues[venue]]
+const rounded=n=>Math.round(n).toLocaleString('hu-HU')
+function trips(rows,id){
+  const games=rows.filter(r=>r[0]!==awardedGame&&(r[2]===id||r[3]===id))
+  let total=0,count=0,longest=0,future=0,unknown=0
+  for(const row of games){
+    const value=distance(id,row[6])
+    if(!row[4]&&row[1]<today)continue
+    if(!Number.isFinite(value)){unknown++;continue}
+    if(!row[4]){future+=value;continue}
+    if(value>0){
+      count++
+      total+=value
+      longest=Math.max(value,longest)
+    }
+  }
+  return {id,total,count,longest,future,unknown}
+}
+function travelTable(){
+  const rows=groups.filter(g=>g.section===current[0].section).flatMap(g=>g.rows)
+  const list=[...new Set(rows.flatMap(r=>r.slice(2,4)))].map(id=>trips(rows,id)).sort((a,b)=>b.total-a.total)
+  byId('travelTitle').textContent=current[0].section+' · Utazások'
+  byId('mileage').innerHTML=list.map(({id,count,total,longest,future,unknown},i)=>
+    `<tr><td>${i+1}</td><td>${teamCell(id)}<div class="tripStats">${count} út · Átlag ${count?rounded(total/count):'–'} km · Max. ${rounded(longest)}&nbsp;km${unknown?' · '+unknown+' ismeretlen helyszín':''}</div></td><td>${rounded(future)}</td><td>${rounded(total)}</td></tr>`).join('')
 }
 function teamPage(id){
   const games=groups.flatMap(g=>g.rows).filter(r=>r[2]===id||r[3]===id)
@@ -177,11 +268,14 @@ function teamPage(id){
       const n=i+(rink==='large'?3:1)
       return `<span title="${n}. játékrész · ${n<=2?'Kispálya':'Nagypálya'}">${n}. <strong>${t||'–'}</strong></span>`
     }).join('')||''
-    return `<div class="fixture ${outcome}"><div class="meta"><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?'Otthon':'Idegenben'} · ${escapeText(venue)}${game===awardedGame?' · Versenybírósági döntés':''}</div>
+    return `<div class="fixture ${outcome}"><div class="meta"><time>${escapeText(date)} · ${time==='00:00'?'Időpont később':escapeText(time)}</time> · ${home?(distance(id,venue)>0?'Pályaválasztó':'Otthon'):'Idegenben'} · ${escapeText(venue)}${game!==awardedGame&&distance(id,venue)>0?' · kb. '+rounded(distance(id,venue))+' km oda-vissza':''}${game===awardedGame?' · Versenybírósági döntés':''}</div>
       ${teamCell(other)}<output>${result}</output>
       <div class="parts">${periods}</div>${video}</div>`
   }
+  const travel=trips(games,id)
+  const recent=form(current.flatMap(g=>g.rows),id)
   byId('profile').innerHTML=`<article><h2>${teamCell(id,false)}</h2><p>${escapeText(current[0].section)} · Teljes idény</p></article>
+    <div class="recap"><span>Forma ${recent||'–'}</span><a href="#utazas">Utazás eddig · ${rounded(travel.total)} km ↗</a></div>
     <h3>Következő mérkőzések · ${next.length}</h3>${next.length?match(next[0]):'<aside>Nincs kiírt mérkőzés.</aside>'}
     ${next.length>1?`<details><summary>További mérkőzések (${next.length-1})</summary>${next.slice(1).map(match).join('')}</details>`:''}
     <h3>Korábbi mérkőzések · ${past.length}</h3><aside>A kiválasztott csapat eredménye áll elöl. Az első két játékrész kispályás, a többi nagypályás.</aside>
@@ -197,8 +291,10 @@ function choose(section){
   if(current.length>1)select.add(new Option('Összesített'))
   else select.options[0].text='Összesített'
   select.add(new Option('Összesített erősorrend','erosorrend'))
+  select.add(new Option('Utazási tabella','utazas'))
   select.value='Összesített'
-  if(location.hash==='#erosorrend')select.value='erosorrend'
+  if(location.hash==='#utazas')select.value='utazas'
+  else if(location.hash==='#erosorrend')select.value='erosorrend'
   showView()
 }
 function render(){
@@ -236,7 +332,7 @@ function render(){
   let rank
   byId('board').innerHTML=sorted.map(({id,m,w,d,l,p},i)=>{
     if(sorted[i-1]?.p!==p)rank=i+1
-    return `<tr><td>${played.length?rank:'–'}</td><td>${teamCell(id)}</td><td>${m}</td><td>${w}</td><td>${d}</td><td>${l}</td><td>${p}</td></tr>`
+    return `<tr><td>${played.length?rank:'–'}</td><td>${teamCell(id)}${form(played,id)}</td><td>${m}</td><td>${w}</td><td>${d}</td><td>${l}</td><td>${p}</td></tr>`
   }).join('')
   document.querySelector('#regular details').hidden=!played.length
   byId('games').innerHTML=played.map(([,date,h,a,s])=>`<div class="game"><time>${date.slice(5).replace('-','.')}</time><span>${name(h)}</span><strong>${s.map(x=>x||'–').join(' · ')}</strong>${name(a)}</div>`).join('')
@@ -276,16 +372,24 @@ function showView(){
   const id=Number(location.hash.match(/^#csapat-(\d+)$/)?.[1])
   const group=id&&groups.find(g=>g.rows.some(r=>r[2]===id||r[3]===id))
   if(group&&current[0].section!==group.section)return choose(group.section)
+  const travel=select.value==='utazas'&&!group
+  byId('travel').hidden=!travel
+  byId('rink').hidden=travel
   const active=select.value==='erosorrend'
   byId('tabs').hidden=select.hidden=Boolean(group)
   byId('profile').hidden=byId('return').hidden=!group
   byId('ranking').hidden=!active||Boolean(group)
-  byId('regular').hidden=active||Boolean(group)
-  byId('return').href=active?'#erosorrend':'#tabella'
+  byId('regular').hidden=active||travel||Boolean(group)
+  byId('return').href=active?'#erosorrend':select.value==='utazas'?'#utazas':'#tabella'
   document.title=group?teams[id][0]+' · U12':'U12 • Jégkorongtabella 2026/27'
   if(group){
     byId('matchup').hidden=true
     teamPage(id)
+    return
+  }
+  if(travel){
+    byId('matchup').hidden=true
+    travelTable()
     return
   }
   comparison()
@@ -335,10 +439,11 @@ function ranking(rows,strength,ids){
   byId('separate').hidden=pools.length<2
 }
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#erosorrend')select.value='erosorrend'
-  else if(location.hash==='#tabella'&&select.value==='erosorrend')select.value='Összesített'
+  if(location.hash==='#utazas')select.value='utazas'
+  else if(location.hash==='#erosorrend')select.value='erosorrend'
+  else if(location.hash==='#tabella'&&['erosorrend','utazas'].includes(select.value))select.value='Összesített'
   showView()
-  if(location.hash.startsWith('#csapat-'))window.scrollTo(0,0)
+  if(location.hash.startsWith('#csapat-')||location.hash==='#utazas')window.scrollTo(0,0)
 })
 function comparison(){
   const rows=current.flatMap(g=>g.rows).filter(row=>row[0]!==awardedGame)
@@ -358,6 +463,7 @@ function comparison(){
   }
   function show(){
     const a=+first.value,b=+second.value
+    commonOpponents(rows,a,b)
     const connected=new Set([a])
     for(let i=0;i<ids.length;i++)for(const [,,h,v,s] of rows)if(s&&(connected.has(h)||connected.has(v)))connected.add(h).add(v)
     const total=rink==="all"?6:rink==="small"?4:2
@@ -370,8 +476,8 @@ function comparison(){
   show()
 }
 select.onchange=()=>{
-  if(select.value==='erosorrend')history.replaceState(null,'','#erosorrend')
-  else if(location.hash==='#erosorrend')history.replaceState(null,'','#tabella')
+  if(['erosorrend','utazas'].includes(select.value))history.replaceState(null,'','#'+select.value)
+  else if(['#erosorrend','#utazas'].includes(location.hash))history.replaceState(null,'','#tabella')
   showView()
 }
 choose(groups[0].section)
