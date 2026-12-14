@@ -81,7 +81,11 @@ h3{margin:0;padding:12px 20px;font-size:15px;background:#123866;color:white}
 .fixture :is(img,abbr){width:26px;height:26px}
 .meta{grid-area:meta;font-size:11px;color:#516479}
 .meta time{font-weight:600;white-space:nowrap}
-.fixture output{grid-area:score;color:var(--ink);font-size:13px;text-align:right}
+.matchScore{grid-area:score;display:grid;justify-items:end}
+.matchScore .performance{font-size:12px;line-height:20px;letter-spacing:0;border-radius:5px;padding:0 6px;background:#edf1f6;color:#425875;white-space:nowrap;cursor:help}
+.performance[data-tone=above]{background:#d7f0e2;color:#075833}
+.performance[data-tone=below]{background:#fbe5da;color:#8e3b1a}
+.fixture output{color:var(--ink);font-size:13px;text-align:right}
 .fixture output b{font-size:19px;white-space:nowrap}
 .parts{grid-area:parts;display:flex;gap:6px;flex-wrap:wrap}
 .parts span{background:#ffffffb3;border:1px solid #17345417;border-radius:5px;padding:3px 7px;font-size:12px;color:#516479}
@@ -199,6 +203,8 @@ button.result{flex:none;cursor:pointer;touch-action:manipulation;min-width:24px;
 #board .form,.sides .form{gap:1px}
 #board button.result,.sides button.result{min-width:24px;line-height:24px;font-size:11px}
 }
+#profile .method{border:0}
+#profile .method summary{padding:4px 0 0;color:#005a86}
 </style>
 <header><div>
 <svg viewBox="0 0 360 290" fill="none" stroke="#4879aa" stroke-width="2" aria-hidden="true">
@@ -302,12 +308,16 @@ function openResult(button){
   closeResult()
   activeResult=button
   const {team,other,date,score,result}=button.dataset
-  const [ours,theirs]=score.split('–')
+  const [ours,theirs]=score?.split('–')||[]
   const mode=rink==='all'?'Pont':rink==='small'?'Kispálya':'Nagypálya'
-  tip.innerHTML=`<div><time>${escapeText(date)}</time><span>${mode}</span></div>
+  const {expected,points}=button.dataset
+  tip.innerHTML=expected?`<div><span>A meccs előtti erőviszonyok alapján</span></div>
+    <div><span>Várt pontszám</span><strong>${expected}</strong></div>
+    <div><span>Szerzett pont</span><strong>${points}</strong></div>
+    <div><b>Eltérés</b><strong>${button.textContent}</strong></div>`:`<div><time>${escapeText(date)}</time><span>${mode}</span></div>
     <div><b>${name(team)}</b><strong>${ours}</strong></div>
     <div><span>${name(other)}</span><strong>${theirs}</strong></div>`
-  tip.dataset.outcome=result
+  tip.dataset.outcome=result||''
   tip.style.visibility='hidden'
   tip.hidden=false
   const {autoUpdate,computePosition,offset,flip,shift}=FloatingUIDOM
@@ -424,6 +434,25 @@ function forecast(rows,strength,id,other,game){
     </div>
   </details>`
 }
+// Csak korábbi napok meccseiből becsülünk. Az aznapi és a későbbi eredmények nem szólnak bele.
+const priorRatings=new Map()
+function performanceMark(rows,date,id,other,points,count){
+  const key=[current[0].section,rink,date].join('/')
+  if(!priorRatings.has(key)){
+    const earlier=rows.filter(r=>r[4]&&r[1]<date)
+    const played=new Map()
+    for(const [,,h,a] of earlier)for(const team of [h,a])played.set(team,(played.get(team)||0)+1)
+    priorRatings.set(key,{earlier,played,strength:ratings(earlier)})
+  }
+  const {earlier,played,strength}=priorRatings.get(key)
+  if(![id,other].every(team=>played.get(team)>=3)||!opponentsOf(earlier,id).has(other))return ''
+  const expected=2*count/(1+Math.exp(strength.get(other)-strength.get(id)))
+  const delta=Math.round((points-expected)*10)
+  const format=n=>n.toFixed(1).replace('.',',')
+  const label=(delta>0?'+':delta<0?'−':'')+format(Math.abs(delta)/10)
+  const tone=delta>=5?'above':delta<=-5?'below':'near'
+  return `<button type="button" class="result performance" data-tone="${tone}" data-expected="${format(expected)}" data-points="${points}" aria-label="Várt pontszám ${format(expected)}, szerzett pont ${points}, eltérés ${label}">${label} pont</button>`
+}
 function teamPage(id){
   const profile=byId('profile')
   const expanded=profile.hidden||profile.dataset.team!==String(id)?null:profile.querySelector('.preview[open]')?.dataset.game
@@ -455,8 +484,9 @@ function teamPage(id){
     if(!s&&date>=today)return `<div class="upcoming">
       <div class="meta"><span>${meta}${status===1?' · Folyamatban':''}</span>${video}</div>
       ${forecast(rows,strength,id,other,game)}</div>`
+    const mark=values.length&&game!==awardedGame?performanceMark(rows,date,id,other,points,values.length):''
     return `<div class="fixture ${outcome}"><div class="meta">${meta}</div>
-      ${teamCell(other)}<output>${result}</output>
+      ${teamCell(other)}<div class="matchScore"><output>${result}</output>${mark}</div>
       <div class="parts">${periods}</div>${video}</div>`
   }
   const travel=trips(games,id)
@@ -468,7 +498,8 @@ function teamPage(id){
       <button aria-controls="nextGames">Következő meccsek <small>· ${next.length}</small></button>
     </div>
     <div id="nextGames" hidden>${next.length?`<aside><b>Az ellenfél ereje</b> · 0–100 · 50-nél egyforma erősek a csapatok. Minél nagyobb a szám, annál nehezebb a meccs.</aside>`:''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
-    <div id="pastGames"><aside>A csapat saját pontszáma áll elöl.</aside>
+    <div id="pastGames"><aside>A pontszám alatti <b>+/−</b> a várthoz képest mutatja az eltérést. Koppints rá a részletekért.
+    <details class="method"><summary>Hogyan számoljuk?</summary>A meccs napja előtti eredményekből becsüljük meg a két csapat erejét. A szerzett pontokból levonjuk a kiválasztott játékrészekre várt pontszámot. Így egy döntetlen is lehet bravúr, egy győzelem is elmaradhat a várttól. Legalább három korábbi meccs kell mindkét csapatnál, és az eredményeiknek közvetlenül vagy közvetve kapcsolódniuk kell. A versenybírósági döntéssel lezárt DVTK–HC Vojvodina meccset kihagyjuk.</details></aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
     </div><aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
   function switchGames(upcoming){
