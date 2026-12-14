@@ -56,5 +56,8 @@ console.log('Logók',logos.size,[...logos.values()].filter(x=>x.startsWith('http
 // Előre kiszámított oda-vissza közúti távolságok, hogy a frissítés ne függjön az útvonaltervezőtől.
 const {bases,venues,km}=JSON.parse(readFileSync('travel.json','utf8'))
 const data={teams,groups,updated:new Date(),bases,venues,km}
-writeFileSync('index.tmp',readFileSync('template.html','utf8').replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c')))
+// A Floating UI 1.8.0 az önálló HTML része, betöltéskor nincs szükség hálózatra.
+const library=['core','dom'].map(pkg=>readFileSync('vendor/floating-ui.'+pkg+'.umd.min.js','utf8')).join(';\n')
+const template=readFileSync('template.html','utf8').replace('/*FLOATING_UI*/',()=> '/*! '+readFileSync('vendor/LICENSE','utf8')+'*/\n'+library)
+writeFileSync('index.tmp',template.replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c')))
 renameSync('index.tmp','index.html')

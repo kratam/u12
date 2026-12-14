@@ -186,6 +186,18 @@ h1{font-size:30px;margin:3px 0}
 .duel{grid-template-columns:1.1fr 1fr 1.1fr;font-size:12px}
 .duel [data-result]{padding-inline:3px}
 }
+button.result{flex:none;cursor:pointer;touch-action:manipulation;min-width:24px;line-height:24px}
+.result:is(:focus-visible,[aria-describedby]){outline:2px solid #146591;outline-offset:1px}
+#resultTip{position:fixed;inset:0 auto auto 0;z-index:10;pointer-events:none;width:min(280px,calc(100vw - 16px));background:#0b2241;color:white;border:1px solid #314866;border-radius:12px;padding:10px 14px;box-shadow:0 6px 22px #06183238;font-size:14px}
+#resultTip div{display:flex;justify-content:space-between;align-items:center;gap:12px;line-height:1.3}
+#resultTip div:first-child{color:#bbd7ed;font-size:12px;padding-bottom:7px;border-bottom:1px solid #ffffff30;margin-bottom:4px}
+#resultTip strong{font-size:19px}
+#resultTip[data-outcome=Gy] div:nth-child(2) strong{color:#91f4bb}
+#resultTip[data-outcome=V] div:nth-child(2) strong{color:#ffb6b5}
+@media(max-width:680px){
+#board .form,.sides .form{gap:1px}
+#board button.result,.sides button.result{min-width:24px;line-height:24px;font-size:11px}
+}
 </style>
 <header><div>
 <svg viewBox="0 0 360 290" fill="none" stroke="#4879aa" stroke-width="2" aria-hidden="true">
@@ -216,7 +228,7 @@ A hátralévő utak a már kiírt mérkőzésekre vonatkoznak. A helyszínek kö
 <article><h2 id="heading"></h2><p id="count"></p></article>
 <table><thead><tr><th>#</th><th>Csapat</th><th title="Mérkőzés">M</th><th>Gy</th><th>D</th><th>V</th><th>Pont</th></tr></thead><tbody id="board"></tbody></table>
 <div id="note" hidden></div>
-<aside><b>Forma</b> – az utolsó öt lejátszott mérkőzés a kiválasztott nézetben. A legfrissebb jobbra van.<br><b>M</b> – mérkőzések &nbsp; · &nbsp; <b>Gy / D / V</b> – megnyert, döntetlen és elveszített harmadok<br>
+<aside><b>Forma</b> – az utolsó öt lejátszott mérkőzés a kiválasztott nézetben. A legfrissebb balra van. A részletekhez mutass vagy koppints a jelre.<br><b>M</b> – mérkőzések &nbsp; · &nbsp; <b>Gy / D / V</b> – megnyert, döntetlen és elveszített harmadok<br>
 Az első két játékrész kispályás, a többi nagypályás. Játékrészenként a győztes 2 pontot kap, döntetlennél mindkét csapat 1-et. Azonos pontszámnál közös a helyezés.</aside>
 <details><summary>Harmaderedmények</summary><div id="games"></div></details>
 </section>
@@ -227,6 +239,8 @@ Az első két játékrész kispályás, a többi nagypályás. Játékrészenké
 </section>
 <footer><span>Nem hivatalos tabella · <a href="https://www.jegkorongszovetseg.hu/u12/bajnoksag">MJSZ mérkőzések ↗</a></span><span id="stamp"></span><a href="https://github.com/kratam/u12/actions/workflows/refresh.yml" title="GitHub-belépés és írási jog szükséges">Eredmények frissítése ↗</a></footer>
 </main>
+<div id="resultTip" role="tooltip" hidden></div>
+<script>/*FLOATING_UI*/</script>
 <script>
 const {teams,groups,updated,bases,venues,km}=/*DATA*/
 const byId=id=>document.getElementById(id)
@@ -250,32 +264,101 @@ function filtered(group){
 // Csak a pályán lejátszott, ismert eredményű találkozók számítanak a formába.
 function results(rows,id){
   return rows.filter(r=>r[0]!==awardedGame&&r[4]&&(r[2]===id||r[3]===id))
-    .sort((a,b)=>(a[1]+a[5]).localeCompare(b[1]+b[5]))
-    .map(([,date,h,a,s])=>{
+    .sort((a,b)=>(b[1]+b[5]).localeCompare(a[1]+a[5]))
+    .map(([,date,h,a,s,time])=>{
       const scores=s.filter(Boolean)
       const points=scores.reduce((sum,t)=>{
         const [x,y]=t.split(':').map(Number)
         return sum+1+(h===id?1:-1)*Math.sign(x-y)
       },0)
       const margin=points-scores.length
-      return {date,other:h===id?a:h,score:points+'–'+(2*scores.length-points),label:margin>0?'Gy':margin<0?'V':'D'}
+      return {date,time,other:h===id?a:h,score:points+'–'+(2*scores.length-points),label:margin>0?'Gy':margin<0?'V':'D'}
     })
 }
-function form(rows,id){
-  const last=results(rows,id).slice(-5)
-  if(!last.length)return ''
-  return '<span class="form">'+last.map(r=>`<span data-result="${r.label}" title="${escapeText(r.date)} · ${name(r.other)} · ${r.score}">${r.label}</span>`).join('')+'</span>'
+function resultButton(id,r,caption){
+  const date=r.date.replaceAll('-','. ')+'.'+(r.time&&r.time!=='00:00'?' '+r.time:'')
+  const label={Gy:'Győzelem',V:'Vereség',D:'Döntetlen'}[r.label]
+  const mode=rink==='all'?'':rink==='small'?' · Kispálya':' · Nagypálya'
+  const description=`${name(id)} – ${name(r.other)}, ${escapeText(date)}, ${label} ${r.score} pont${mode}`
+  return `<button type="button" class="result" data-result="${r.label}" data-team="${id}" data-other="${r.other}" data-date="${escapeText(date)}" data-score="${r.score}" aria-label="${description}">${caption}</button>`
 }
+function form(rows,id){
+  const last=results(rows,id).slice(0,5)
+  if(!last.length)return ''
+  return '<span class="form">'+last.map(r=>resultButton(id,r,r.label)).join('')+'</span>'
+}
+const tip=byId('resultTip')
+let activeResult,stopPositioning
+function closeResult(){
+  activeResult?.removeAttribute('aria-describedby')
+  stopPositioning?.()
+  stopPositioning=null
+  activeResult=null
+  tip.hidden=true
+}
+function openResult(button){
+  if(button===activeResult)return
+  closeResult()
+  activeResult=button
+  const {team,other,date,score,result}=button.dataset
+  const [ours,theirs]=score.split('–')
+  const mode=rink==='all'?'Pont':rink==='small'?'Kispálya':'Nagypálya'
+  tip.innerHTML=`<div><time>${escapeText(date)}</time><span>${mode}</span></div>
+    <div><b>${name(team)}</b><strong>${ours}</strong></div>
+    <div><span>${name(other)}</span><strong>${theirs}</strong></div>`
+  tip.dataset.outcome=result
+  tip.style.visibility='hidden'
+  tip.hidden=false
+  const {autoUpdate,computePosition,offset,flip,shift}=FloatingUIDOM
+  stopPositioning=autoUpdate(button,tip,async()=>{
+    const rect=button.getBoundingClientRect()
+    if(!button.isConnected)return closeResult()
+    if(rect.bottom<=0||rect.top>=innerHeight){tip.style.visibility='hidden';return}
+    const {x,y}=await computePosition(button,tip,{placement:'top',strategy:'fixed',middleware:[offset(8),flip({padding:8}),shift({padding:8})]})
+    if(activeResult!==button)return
+    Object.assign(tip.style,{left:x+'px',top:y+'px',visibility:'visible'})
+    button.setAttribute('aria-describedby',tip.id)
+  })
+}
+document.addEventListener('pointerover',event=>{
+  const button=event.target.closest('.result')
+  if(button&&event.pointerType==='mouse')openResult(button)
+})
+document.addEventListener('pointerout',event=>{
+  if(event.pointerType==='mouse'&&event.target===activeResult)closeResult()
+})
+document.addEventListener('focusin',event=>{
+  if(event.target.matches('.result:focus-visible'))openResult(event.target)
+})
+document.addEventListener('focusout',event=>{
+  if(event.target===activeResult)closeResult()
+})
+// WebKitben az érintésből keletkező click egérkattintásként is érkezhet.
+let tappedAgain
+document.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('.result')
+  tappedAgain=event.pointerType!=='mouse'&&button===activeResult?button:null
+  if(!button)closeResult()
+})
+document.addEventListener('click',event=>{
+  const button=event.target.closest('.result')
+  if(!button)return
+  if(button===tappedAgain&&event.detail)closeResult()
+  else openResult(button)
+  tappedAgain=null
+})
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeResult()})
+for(const type of ['resize','hashchange'])window.addEventListener(type,closeResult,true)
 function commonOpponents(rows,a,b,box=byId('common')){
   box.hidden=a===b
   if(box.hidden)return
   const left=results(rows,a),right=results(rows,b)
   const shared=[...new Set(left.map(r=>r.other))].filter(id=>right.some(r=>r.other===id))
-  const scores=(list,id)=>list.filter(r=>r.other===id).map(r=>`<span data-result="${r.label}" title="${escapeText(r.date)}">${r.score}</span>`).join(' ')
+  const scores=(list,id,team)=>list.filter(r=>r.other===id).map(r=>resultButton(team,r,r.score)).join(' ')
   box.innerHTML=`<h3>Közös ellenfelek · ${shared.length}</h3>`+(shared.length?
     `<div class="duel"><b>${name(a)}</b><span>Ellenfél</span><b>${name(b)}</b></div>`+
-    shared.map(id=>`<div class="duel"><div>${scores(left,id)}</div><a href="#csapat-${id}">${name(id)}</a><div>${scores(right,id)}</div></div>`).join('')+
-    (shared.some(id=>[left,right].some(list=>list.filter(r=>r.other===id).length>1))?'<p>A frissebb eredmény jobbra van.</p>':''):
+    shared.map(id=>`<div class="duel"><div>${scores(left,id,a)}</div><a href="#csapat-${id}">${name(id)}</a><div>${scores(right,id,b)}</div></div>`).join('')+
+    (shared.some(id=>[left,right].some(list=>list.filter(r=>r.other===id).length>1))?'<p>A frissebb eredmény balra van.</p>':''):
     '<p>Még nem játszottak azonos ellenféllel.</p>')
 }
 const distance=(id,venue)=>km[bases[id]]?.[venues[venue]]
