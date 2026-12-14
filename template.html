@@ -311,7 +311,7 @@ function openResult(button){
   const [ours,theirs]=score?.split('–')||[]
   const mode=rink==='all'?'Pont':rink==='small'?'Kispálya':'Nagypálya'
   const {expected,points}=button.dataset
-  tip.innerHTML=expected?`<div><span>A meccs előtti erőviszonyok alapján</span></div>
+  tip.innerHTML=expected?`<div><span>Mai erőviszonyok a meccs nélkül</span></div>
     <div><span>Várt pontszám</span><strong>${expected}</strong></div>
     <div><span>Szerzett pont</span><strong>${points}</strong></div>
     <div><b>Eltérés</b><strong>${button.textContent}</strong></div>`:`<div><time>${escapeText(date)}</time><span>${mode}</span></div>
@@ -434,18 +434,18 @@ function forecast(rows,strength,id,other,game){
     </div>
   </details>`
 }
-// Csak korábbi napok meccseiből becsülünk. Az aznapi és a későbbi eredmények nem szólnak bele.
-const priorRatings=new Map()
-function performanceMark(rows,date,id,other,points,count){
-  const key=[current[0].section,rink,date].join('/')
-  if(!priorRatings.has(key)){
-    const earlier=rows.filter(r=>r[4]&&r[1]<date)
-    const played=new Map()
-    for(const [,,h,a] of earlier)for(const team of [h,a])played.set(team,(played.get(team)||0)+1)
-    priorRatings.set(key,{earlier,played,strength:ratings(earlier)})
+// A teljes idényből csak az értékelt találkozót hagyjuk ki. A két csapat ugyanazt a becslést használja.
+const ratingsWithoutGame=new Map()
+function performanceMark(rows,game,id,other,points,count){
+  const key=[current[0].section,rink,game].join('/')
+  if(!ratingsWithoutGame.has(key)){
+    const remaining=rows.filter(r=>r[4]&&r[0]!==game)
+    const enough=[id,other].every(team=>remaining.filter(r=>r[2]===team||r[3]===team).length>=3)
+    const comparable=enough&&opponentsOf(remaining,id).has(other)
+    ratingsWithoutGame.set(key,comparable?ratings(remaining):null)
   }
-  const {earlier,played,strength}=priorRatings.get(key)
-  if(![id,other].every(team=>played.get(team)>=3)||!opponentsOf(earlier,id).has(other))return ''
+  const strength=ratingsWithoutGame.get(key)
+  if(!strength)return ''
   const expected=2*count/(1+Math.exp(strength.get(other)-strength.get(id)))
   const delta=Math.round((points-expected)*10)
   const format=n=>n.toFixed(1).replace('.',',')
@@ -484,7 +484,7 @@ function teamPage(id){
     if(!s&&date>=today)return `<div class="upcoming">
       <div class="meta"><span>${meta}${status===1?' · Folyamatban':''}</span>${video}</div>
       ${forecast(rows,strength,id,other,game)}</div>`
-    const mark=values.length&&game!==awardedGame?performanceMark(rows,date,id,other,points,values.length):''
+    const mark=values.length&&game!==awardedGame?performanceMark(rows,game,id,other,points,values.length):''
     return `<div class="fixture ${outcome}"><div class="meta">${meta}</div>
       ${teamCell(other)}<div class="matchScore"><output>${result}</output>${mark}</div>
       <div class="parts">${periods}</div>${video}</div>`
@@ -499,7 +499,7 @@ function teamPage(id){
     </div>
     <div id="nextGames" hidden>${next.length?`<aside><b>Az ellenfél ereje</b> · 0–100 · 50-nél egyforma erősek a csapatok. Minél nagyobb a szám, annál nehezebb a meccs.</aside>`:''}${next.map(match).join('')||'<aside>Nincs kiírt mérkőzés.</aside>'}</div>
     <div id="pastGames"><aside>A pontszám alatti <b>+/−</b> a várthoz képest mutatja az eltérést. Koppints rá a részletekért.
-    <details class="method"><summary>Hogyan számoljuk?</summary>A meccs napja előtti eredményekből becsüljük meg a két csapat erejét. A szerzett pontokból levonjuk a kiválasztott játékrészekre várt pontszámot. Így egy döntetlen is lehet bravúr, egy győzelem is elmaradhat a várttól. Legalább három korábbi meccs kell mindkét csapatnál, és az eredményeiknek közvetlenül vagy közvetve kapcsolódniuk kell. A versenybírósági döntéssel lezárt DVTK–HC Vojvodina meccset kihagyjuk.</details></aside>
+    <details class="method"><summary>Hogyan számoljuk?</summary>Az idény összes többi lejátszott mérkőzéséből becsüljük meg a két csapat erejét. Az értékelt meccset kihagyjuk, így a saját eredménye nem torzítja a becslést. Új eredményekkel a korábbi értékelések is változhatnak. A szerzett pontokból levonjuk a kiválasztott játékrészekre várt pontszámot. Így egy döntetlen is lehet bravúr, egy győzelem is elmaradhat a várttól. Legalább három másik meccs kell mindkét csapatnál, és az eredményeiknek közvetlenül vagy közvetve kapcsolódniuk kell. A versenybírósági döntéssel lezárt DVTK–HC Vojvodina meccset kihagyjuk.</details></aside>
     ${past.map(match).join('')||'<aside>Még nincs lejátszott mérkőzés.</aside>'}
     </div><aside>Az MJSZ.TV linkjeit a kamerás pályákhoz mutatjuk. A felvétel elérhetősége az MJSZ.TV-n ellenőrizhető.</aside>`
   function switchGames(upcoming){
